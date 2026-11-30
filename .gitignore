@@ -1,0 +1,5 @@
+.DS_Store
+__pycache__/
+*.pyc
+.agent/.adopter-leak-pattern
+plugins/engineering/feature-driven-design/.agent/.adopter-leak-pattern
