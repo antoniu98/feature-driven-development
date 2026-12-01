@@ -1,0 +1,36 @@
+{
+  "id": "05",
+  "slug": "template-meta",
+  "feature": "0001-bootstrap-template-repo",
+  "title": "Add the template-only meta: README, rationale, changelog, builder",
+  "status": "done",
+  "blocked_by": [
+    "03",
+    "04"
+  ],
+  "started_at": "2026-07-26",
+  "completed_at": "2026-07-26",
+  "description": [
+    "A template repo needs four things an adopter never sees: a README that says how to adopt it, a decision ledger, a release ledger onboard_repo can read during an upgrade, and a builder for the self-contained bundle.",
+    "The bundle is the important one. It drifted to version 7 while the field sat at 5 precisely because it was hand-maintained; its own maintainer note admitted no builder existed. Generating it from the canonical files makes that class of drift impossible, and the generation is checkable by extracting the blocks and diffing them back."
+  ],
+  "deliverable": [
+    "README.md: what the system is, the adopted structure, clone-and-onboard instructions, the daily loop, and the release process.",
+    "request.md: the decision ledger, honest that D1-D18 were not recoverable, with D19-D23 written up.",
+    "CHANGELOG/Agent.md (format + release process) and CHANGELOG/008.md (summary, changes, migration incl. the verify/ to scripts/ rename).",
+    "build-onboard-complete.sh: regenerates .agent/commands/onboard_repo_complete.md from the canonical files, reading spec_version from SPEC.md."
+  ],
+  "validation": {
+    "mode": "automatable",
+    "checks": [
+      "./build-onboard-complete.sh runs clean and reports spec_version 8 (08-builder-runs.sh).",
+      "Every block embedded in the generated bundle is byte-identical to its canonical source file, and the bundle does not embed itself (09-bundle-roundtrip.sh)."
+    ]
+  },
+  "dependencies": [
+    "Tasks 03 and 04 complete"
+  ],
+  "failed_attempts": [],
+  "why_stuck": null,
+  "why_abandoned": null
+}

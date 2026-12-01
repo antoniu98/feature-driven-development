@@ -1,0 +1,33 @@
+{
+  "id": "04",
+  "slug": "promote-task-validation",
+  "feature": "0001-bootstrap-template-repo",
+  "title": "Promote task-validation into the canonical skeleton",
+  "status": "done",
+  "blocked_by": [
+    "02"
+  ],
+  "started_at": "2026-07-26",
+  "completed_at": "2026-07-26",
+  "description": [
+    "The version-5 line's commands reference a task-validation skill that lived only in the harness, so any repo onboarded from the bundle got command files pointing at a file that was not there. Ship the skill with the skeleton and reference it by its in-repo path.",
+    "Wire it at every point where a check is written or judged: prd_to_feature (authoring), continue_task (the before/after execution protocol, real-browser UI checks, evidence over assertion), task.schema.json's checks description, SPEC sections 4 and 6.4, features/Agent.md invariants, and AGENTS.md hard rules."
+  ],
+  "deliverable": [
+    ".agent/skills/task-validation/SKILL.md exists and is listed in SPEC section 3's folder contract and ownership table.",
+    "onboard_repo's copy-set table includes the skill and the three new templates.",
+    "prd_to_feature and continue_task reference the skill by path."
+  ],
+  "validation": {
+    "mode": "automatable",
+    "checks": [
+      "Every .md/.sh/.json path referenced from a file under .agent/ resolves on disk - no dangling pointers (07-references-resolve.sh)."
+    ]
+  },
+  "dependencies": [
+    "Task 02 complete"
+  ],
+  "failed_attempts": [],
+  "why_stuck": null,
+  "why_abandoned": null
+}

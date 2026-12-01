@@ -1,0 +1,35 @@
+{
+  "id": "02",
+  "slug": "merge-spec-v8",
+  "feature": "0001-bootstrap-template-repo",
+  "title": "Merge SPEC.md to spec_version 8",
+  "status": "done",
+  "blocked_by": [
+    "01"
+  ],
+  "started_at": "2026-07-26",
+  "completed_at": "2026-07-26",
+  "description": [
+    "Take the bundle's version-7 SPEC.md as the base (it is ahead: it carries enrich_repo in the ownership table and command contracts, plus the release-7 script convention) and fold in the version-5 line's task-validation wording.",
+    "Bump spec_version to 8, add the release-8 paragraph to the section 9 version-scheme note, and record what merged and why so a reader can see that 8 is a union of two lines rather than a linear successor of either."
+  ],
+  "deliverable": [
+    "`.agent/SPEC.md` frontmatter reads spec_version: 8.",
+    "Section 9 carries a Release 8 paragraph naming both merged lines.",
+    "Section 4 task contract, section 5 command table and section 6.4 decision rule all reference the task-validation skill.",
+    "Section 7's triggered-reads list points at the skill and at the feature evidence folders."
+  ],
+  "validation": {
+    "mode": "automatable",
+    "checks": [
+      "grep spec_version .agent/SPEC.md returns 8 (03-spec-version.sh).",
+      "SPEC.md section 9 contains a 'Release 8' entry, and section 5's command table has a row for every file in .agent/commands/ (04-spec-commands-match.sh)."
+    ]
+  },
+  "dependencies": [
+    "Task 01 complete"
+  ],
+  "failed_attempts": [],
+  "why_stuck": null,
+  "why_abandoned": null
+}

@@ -1,0 +1,2 @@
+- read agents.md
+- do not aim for tests first, drop all the unit tests, for now we have only manual testing

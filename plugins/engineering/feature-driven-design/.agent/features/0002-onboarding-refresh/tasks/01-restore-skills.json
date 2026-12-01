@@ -1,0 +1,30 @@
+{
+  "id": "01",
+  "slug": "restore-skills",
+  "feature": "0002-onboarding-refresh",
+  "title": "Restore the accidentally deleted skills",
+  "status": "done",
+  "blocked_by": [],
+  "started_at": "2026-09-26",
+  "completed_at": "2026-09-26",
+  "description": [
+    "`.agent/skills/self-improve.md` and `.agent/skills/task-validation/SKILL.md` were deleted from the working tree by accident (not a deliberate change — no PRD or task ever proposed removing them). `build-onboard-complete.sh:57` exits with \"missing canonical file\" as a result, so the bundle cannot be rebuilt, onboarding copies nothing for skills into adopters, and the `AGENTS.md` seed's links to them dangle.",
+    "The fix is a plain restore, not a rewrite: `git -C $REPO restore .agent/skills/` brings both files back exactly as they are at HEAD, which is also exactly what `ui/.agent/skills/*` already carries — this is a git-tree cleanup, not new content."
+  ],
+  "deliverable": [
+    "`.agent/skills/self-improve.md` exists again, byte-identical to `HEAD:.agent/skills/self-improve.md` and to `ui/.agent/skills/self-improve.md`.",
+    "`.agent/skills/task-validation/SKILL.md` exists again, byte-identical to `HEAD:.agent/skills/task-validation/SKILL.md` and to `ui/.agent/skills/task-validation/SKILL.md`."
+  ],
+  "validation": {
+    "mode": "automatable",
+    "checks": [
+      "`git status --porcelain .agent/skills` -> empty output (nothing left to restore, no stray edits).",
+      "`cmp .agent/skills/self-improve.md ui/.agent/skills/self-improve.md && cmp .agent/skills/task-validation/SKILL.md ui/.agent/skills/task-validation/SKILL.md` -> exit 0 for both comparisons.",
+      "`bash .agent/features/0001-bootstrap-template-repo/scripts/06-verify-consistency/07-references-resolve.sh` -> exit 0 (it previously failed only because these two skill files were missing)."
+    ]
+  },
+  "dependencies": [],
+  "failed_attempts": [],
+  "why_stuck": null,
+  "why_abandoned": null
+}

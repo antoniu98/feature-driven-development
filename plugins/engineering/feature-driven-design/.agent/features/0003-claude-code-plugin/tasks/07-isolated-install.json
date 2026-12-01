@@ -1,0 +1,28 @@
+{
+  "id": "07",
+  "slug": "isolated-install",
+  "feature": "0003-claude-code-plugin",
+  "title": "Install the plugin from the marketplace into a scratch config dir",
+  "status": "done",
+  "blocked_by": [
+    "05"
+  ],
+  "started_at": "2026-10-08",
+  "completed_at": "2026-10-08",
+  "description": [
+    "`--plugin-dir` proves the plugin loads; an install from the marketplace proves what a user gets. Running it with `CLAUDE_CONFIG_DIR` pointed at a scratch directory leaves the owner's real `~/.claude` untouched."
+  ],
+  "deliverable": [
+    "`claude plugin marketplace add <fddd>` + `claude plugin install feature-driven-design@feature-driven-dev-marketplace` succeed in a scratch config; `claude plugin details` lists the six commands and two skills; the install path holds `.agent/SPEC.md`, `.agent/templates/`, `CHANGELOG/011.md`."
+  ],
+  "validation": {
+    "mode": "automatable",
+    "checks": [
+      "`scripts/07-isolated-install/01-install-scratch-config.sh` -> PASS."
+    ]
+  },
+  "dependencies": [],
+  "failed_attempts": [],
+  "why_stuck": null,
+  "why_abandoned": null
+}

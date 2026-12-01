@@ -1,0 +1,41 @@
+{
+  "id": "06",
+  "slug": "verify-onboarding",
+  "feature": "0002-onboarding-refresh",
+  "title": "Verify onboarding works end-to-end at release 10",
+  "status": "done",
+  "blocked_by": ["05"],
+  "started_at": "2026-09-26",
+  "completed_at": "2026-09-26",
+  "description": [
+    "Everything in tasks 01-05 is inert until it is exercised end to end: a fresh clone-and-onboard, an upgrade-from-v9, a bundle round-trip, and a live check that the actual machine links installed by `install.sh` (`~/.feature-driven-design`, the six `~/.claude/commands/*` symlinks) resolve to this repo.",
+    "This task's scripts are new files under `scripts/06-verify-onboarding/`; `.agent/features/0001-bootstrap-template-repo/scripts/` is historical evidence and is never overwritten, though its `07-exercise-onboard-command/onboard-procedure.sh` may be copied as a starting point where its contract still matches."
+  ],
+  "deliverable": [
+    "`01-links-resolve.sh` (read-only against the real `$HOME`): confirms `~/.feature-driven-design` is a symlink whose physical path (`pwd -P`) equals this repo; confirms `~/.feature-driven-design/.agent/SPEC.md` reports `spec_version: 10`; confirms each of the 6 `~/.claude/commands/<name>.md` files is a symlink resolving to `.agent/commands/<name>.md` in this repo.",
+    "`onboard-procedure.sh`: a shell transcription of `onboard_repo.md`'s Behavior steps 1-7 for this spec — the SEED and VERBATIM copy-mode tables, the exclusions, the unknown-file check with its exemptions (`features/0NNN-*`, `board.json`, `topics/`), the 3-digit changelog lookup, the version stamp, and the summary counts line `created= skipped= seeded= drifted=`. Non-interactive: a DIVERGENT file is reported as DRIFTED rather than prompting. May start from a copy of `.agent/features/0001-bootstrap-template-repo/scripts/07-exercise-onboard-command/onboard-procedure.sh` but must not modify that original file.",
+    "`02-greenfield.sh`: `git init`s a scratch repo and runs the procedure against it with `--from=$HOME/.feature-driven-design` (through the real symlink, read-only) -> reports `created=25 skipped=0 seeded=0 drifted=0` (21 VERBATIM files plus 4 SEED files). In the scratch repo: `AGENTS.md` contains the text `REPLACE THIS`; `.agent/Business.md`, `.agent/Architecture.md` and `.agent/Vocabulary.md` are each `cmp`-equal to this repo's `.agent/templates/*` counterpart; `AGENTS.md` is `cmp`-equal to `.agent/templates/AGENTS.md`; there is no `.agent/templates/`, no `.agent/board.json`, and no `.agent/features/0*` directory; `.agent/SPEC.md` reports `spec_version: 10`; `.agent/features/templates/SCRIPT.sh` is executable; both skill files are present. Re-running the procedure against the same scratch repo reports `created=0 skipped=21 seeded=4 drifted=0`.",
+    "`03-upgrade-from-9.sh`: builds a second scratch repo whose `.agent/` tree and `AGENTS.md` are the adopter skeleton extracted from commit `4091301` (spec_version 9), using `git show 4091301:<path>` for each skeleton path and for the four seeds under `4091301:.agent/templates/*`. Running the procedure against it reports the upgrade as `9 -> 10`, prints `CHANGELOG/010.md`'s Summary and Migration sections, stamps `.agent/SPEC.md` to `spec_version: 10`, and reports the 4 seed destinations as SEEDED-SKIP.",
+    "`04-bundle-roundtrip.sh`: confirms every `===== BEGIN FILE: <dst> =====` block in the rebuilt `.agent/commands/onboard_repo_complete.md` bundle is byte-equal to its source file, with seed destinations mapped back to their `.agent/templates/` source.",
+    "Agent-level check (not a script, performed by whichever agent executes this task): in a second, separate fresh scratch git repo, execute `~/.claude/commands/onboard_repo.md` exactly as its text instructs — the executing agent is literally the \"agent\" the command addresses — then run `diff -r --exclude=.git` between that repo and the one produced by `02-greenfield.sh`. Expected result: no differences. The transcript summary of this run is recorded in the report below.",
+    "`reports/06-verify-onboarding.md`, built from `.agent/features/templates/REPORT.md`, records the script output from all four scripts above plus the agent-level transcript summary."
+  ],
+  "validation": {
+    "mode": "automatable",
+    "checks": [
+      "`scripts/06-verify-onboarding/01-links-resolve.sh` -> exit 0 with the assertions listed in this task's deliverable.",
+      "`scripts/06-verify-onboarding/onboard-procedure.sh` runs cleanly as a library/helper invoked by the two scripts below (not run standalone for its own assertions).",
+      "`scripts/06-verify-onboarding/02-greenfield.sh` -> exit 0, first run reports `created=25 skipped=0 seeded=0 drifted=0`, second run reports `created=0 skipped=21 seeded=4 drifted=0`, plus every file-content assertion in this task's deliverable.",
+      "`scripts/06-verify-onboarding/03-upgrade-from-9.sh` -> exit 0, output shows `9 -> 10`, prints `CHANGELOG/010.md` Summary and Migration, SPEC stamped to 10, all 4 seeds reported SEEDED-SKIP.",
+      "`scripts/06-verify-onboarding/04-bundle-roundtrip.sh` -> exit 0, every embedded block byte-equal to its mapped source.",
+      "Agent-level check: `diff -r --exclude=.git <second-scratch-repo> <02-greenfield.sh-repo>` -> empty output (no differences), transcript summary present in `reports/06-verify-onboarding.md`."
+    ]
+  },
+  "dependencies": [
+    "Task 05 (release-010) done — these scripts assert against spec_version 10 and CHANGELOG/010.md.",
+    "Machine links installed by the supervisor via `install.sh` before this task runs — `~/.feature-driven-design` and the 6 `~/.claude/commands/*` files must already point at this repo for `01-links-resolve.sh` and `02-greenfield.sh` (which onboards through the real symlink) and the agent-level check (which executes the real global command) to have anything to verify."
+  ],
+  "failed_attempts": [],
+  "why_stuck": null,
+  "why_abandoned": null
+}

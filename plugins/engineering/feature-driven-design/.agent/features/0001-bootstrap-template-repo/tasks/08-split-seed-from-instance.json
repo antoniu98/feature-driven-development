@@ -1,0 +1,40 @@
+{
+  "id": "08",
+  "slug": "split-seed-from-instance",
+  "feature": "0001-bootstrap-template-repo",
+  "title": "Split the repo-level document seeds from this repo's own copies (release 9)",
+  "status": "done",
+  "blocked_by": ["07"],
+  "started_at": "2026-07-27",
+  "completed_at": "2026-07-27",
+  "description": [
+    "onboard_repo copied its own AGENTS.md, Business.md, Architecture.md and Vocabulary.md straight into adopters. That only works while those files are empty placeholders, which meant the template repo was forbidden from describing itself. The consequence was discovered when the next feature's PRD was attempted: chat_to_prd refuses a PRD whose touches: names a capability absent from Business.md, and Business.md had to stay empty, so the template repo could not write a single PRD. It could not use its own system.",
+    "The fix is to give the two roles two files. The seeds move to .agent/templates/ and are copied to different destination paths in the target; this repo's own knowledge files become real content. onboard_repo gains a SEED copy mode: missing means copy, exists means skip without diffing. The no-diff half matters as much as the move — a seed and an adopter's real file are supposed to differ, so diffing them would raise a MERGE prompt on every upgrade forever, and merging a placeholder over someone's project description is data loss.",
+    "This is a spec change, so it carries the full release apparatus: spec_version bump, folder contract, ownership table, changelog entry with migration, decision record, and a rebuilt bundle."
+  ],
+  "deliverable": [
+    ".agent/templates/ holds the four seeds (AGENTS.md, Business.md, Architecture.md, Vocabulary.md) and is marked TEMPLATE-ONLY in SPEC section 3 — the folder is never reproduced in an adopter, only its files at their destination paths.",
+    "onboard_repo.md documents the VERBATIM and SEED copy modes, the seed source-to-destination table, the step-5 SEEDED-SKIP branch, and two new hard rules (never diff a seed; never copy the template's own four documents).",
+    "This repo's AGENTS.md, .agent/Business.md and .agent/Architecture.md describe the template repo. Business.md declares the capabilities the spec itself delivers; a capability belonging to a tool that merely consumes the spec lives in that tool's own repo.",
+    "spec_version is 9; CHANGELOG/009.md carries the summary, changes and migration; request.md carries D24.",
+    "build-onboard-complete.sh maps seed sources to destination paths, and the regenerated bundle instructs its reader to leave existing seeds alone.",
+    "scripts/08-split-seed-from-instance/01-seed-instance-split.sh guards the split in both directions."
+  ],
+  "validation": {
+    "mode": "automatable",
+    "checks": [
+      "./scripts/08-split-seed-from-instance/01-seed-instance-split.sh -> exit 0: seeds still carry REPLACE placeholders and name nothing about this repo; this repo's own three documents contain no placeholders; Business.md yields at least one bullet under the spec's own parser regex ^- \\*\\*([a-z-]+)\\*\\* and no consumer-tool capability; every seed Vocabulary term still exists in this repo's Vocabulary (drift guard between the two copies).",
+      "./scripts/07-exercise-onboard-command/01-self-onboard-all-skip.sh -> exit 0 reporting created=0 skipped=21 seeded=4 drifted=0. The four seed destinations must appear as SEEDED-SKIP and never as DRIFTED — a DRIFTED there means SEED mode regressed and this repo's real Business.md is being diffed against the placeholder it ships.",
+      "./scripts/07-exercise-onboard-command/02-greenfield-onboard.sh -> exit 0. Beyond the existing assertions it now proves the data-loss guard end to end: onboard a scratch repo, overwrite its .agent/Business.md with different content, re-run onboarding, and confirm the file's checksum is unchanged and it was reported SEEDED-SKIP rather than DRIFTED.",
+      "Adopter-shape guard, inside 02: the scratch repo has no .agent/templates/ folder — an adopter must not look like a template repo.",
+      "Regression: all ten scripts in scripts/06-verify-consistency/ exit 0, including 09-bundle-roundtrip.sh, which now maps each seed block's destination label back to its .agent/templates/ source before diffing."
+    ]
+  },
+  "dependencies": [
+    "Task 07 complete (the onboard procedure transcription and its two checks exist)",
+    "The owner's decision to take option A over the two alternatives (empty Business.md forever, or leaking this repo's capabilities into every adopter)"
+  ],
+  "failed_attempts": [],
+  "why_stuck": null,
+  "why_abandoned": null
+}

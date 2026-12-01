@@ -1,0 +1,858 @@
+{
+  "generated": true,
+  "generated_at": "2026-11-07T00:56:39Z",
+  "spec_version": 14,
+  "features": [
+    {
+      "id": "0001-bootstrap-template-repo",
+      "title": "Bootstrap the Feature-Driven-Design template repo",
+      "prd_status": "approved",
+      "design_status": "absent",
+      "prd_path": ".agent/features/0001-bootstrap-template-repo/PRD.md",
+      "design_path": null,
+      "tasks": [
+        {
+          "id": "01",
+          "slug": "scaffold-skeleton",
+          "feature": "0001-bootstrap-template-repo",
+          "title": "Lay down the generic skeleton, best version of each file",
+          "status": "done",
+          "blocked_by": [],
+          "started_at": "2026-07-26",
+          "completed_at": "2026-07-26",
+          "description": [
+            "Extract the 20 embedded file blocks from the hand-maintained onboard_repo_complete.md bundle (spec_version 7) and diff each against its counterpart in repo-b/.agent (spec_version 5), so the choice of source per file is evidence-based rather than assumed.",
+            "Per file, take the version that is ahead: the bundle for AGENTS.md, the three knowledge-file skeletons, Vocabulary.md, proposed-changes.md, self-improve.md, PRD/DESIGN/TASKS/board.schema templates and the command files; repo-b for TASK.json and task.schema.json, which carry the task-validation-aware validation wording.",
+            "The knowledge files (AGENTS.md, Business.md, Architecture.md) stay as placeholder skeletons. They are what onboard_repo copies verbatim into adopters; filling them with this repo's identity would push wrong content into every adopting repo. This repo's identity goes in README.md instead."
+          ],
+          "deliverable": [
+            "Repo root carries AGENTS.md; .agent/ carries Agent.md, SPEC.md, Business.md, Architecture.md, Vocabulary.md, proposed-changes.md.",
+            ".agent/commands/ carries onboard_repo, onboard_repo_complete, enrich_repo, chat_to_prd, prd_to_feature, continue_task.",
+            ".agent/features/ carries Agent.md and templates/; .agent/skills/ carries self-improve.md."
+          ],
+          "validation": {
+            "mode": "automatable",
+            "checks": [
+              "Every path listed in SPEC.md section 3's folder contract exists on disk (scripts/06-verify-consistency/01-skeleton-complete.sh).",
+              "No file under .agent/ mentions any adopter-specific name from 02-no-adopter-leakage.sh's denylist."
+            ]
+          },
+          "dependencies": [
+            "Read access to repo-b/.agent and ~/.claude/commands"
+          ],
+          "failed_attempts": [],
+          "why_stuck": null,
+          "why_abandoned": null
+        },
+        {
+          "id": "02",
+          "slug": "merge-spec-v8",
+          "feature": "0001-bootstrap-template-repo",
+          "title": "Merge SPEC.md to spec_version 8",
+          "status": "done",
+          "blocked_by": [
+            "01"
+          ],
+          "started_at": "2026-07-26",
+          "completed_at": "2026-07-26",
+          "description": [
+            "Take the bundle's version-7 SPEC.md as the base (it is ahead: it carries enrich_repo in the ownership table and command contracts, plus the release-7 script convention) and fold in the version-5 line's task-validation wording.",
+            "Bump spec_version to 8, add the release-8 paragraph to the section 9 version-scheme note, and record what merged and why so a reader can see that 8 is a union of two lines rather than a linear successor of either."
+          ],
+          "deliverable": [
+            "`.agent/SPEC.md` frontmatter reads spec_version: 8.",
+            "Section 9 carries a Release 8 paragraph naming both merged lines.",
+            "Section 4 task contract, section 5 command table and section 6.4 decision rule all reference the task-validation skill.",
+            "Section 7's triggered-reads list points at the skill and at the feature evidence folders."
+          ],
+          "validation": {
+            "mode": "automatable",
+            "checks": [
+              "grep spec_version .agent/SPEC.md returns 8 (03-spec-version.sh).",
+              "SPEC.md section 9 contains a 'Release 8' entry, and section 5's command table has a row for every file in .agent/commands/ (04-spec-commands-match.sh)."
+            ]
+          },
+          "dependencies": [
+            "Task 01 complete"
+          ],
+          "failed_attempts": [],
+          "why_stuck": null,
+          "why_abandoned": null
+        },
+        {
+          "id": "03",
+          "slug": "feature-evidence-subfolders",
+          "feature": "0001-bootstrap-template-repo",
+          "title": "Give a feature three fixed-name evidence subfolders",
+          "status": "done",
+          "blocked_by": [
+            "02"
+          ],
+          "started_at": "2026-07-26",
+          "completed_at": "2026-07-26",
+          "description": [
+            "Release 7 defined verify/NN-slug/*.sh for replayable manual checks. In the field that name was joined by ad-hoc reports/ and perf/ folders in adopting repos, for two other kinds of evidence the spec never named. Fix the whole set at once.",
+            "Rename verify/ to scripts/ (the name says what you do with the files: you run them yourself), and promote perf/ and reports/ to spec-level fixed names. All three are lazy - created when the feature needs them - but no other name is used for those purposes.",
+            "Each gets a template so the shape is not reinvented per repo: SCRIPT.sh (executable, set -euo pipefail, expected-vs-actual, fail-fast credential guard), PERF.md (pinned dataset, instruments, raw output, before/after discipline), REPORT.md (what changed, evidence, gotchas)."
+          ],
+          "deliverable": [
+            "SPEC.md sections 2, 3, 4, 5, 6.3 and 7 describe scripts/, perf/ and reports/; no verify/ references remain outside the changelog's historical notes.",
+            "features/Agent.md documents all three with their own sections and folder-tree entries.",
+            "templates/SCRIPT.sh (executable), templates/PERF.md and templates/REPORT.md exist.",
+            "continue_task step 7 writes all three; prd_to_feature requires a perf baseline task when the PRD claims a performance outcome."
+          ],
+          "validation": {
+            "mode": "automatable",
+            "checks": [
+              "No occurrence of 'verify/' under .agent/ except inside the generated bundle's changelog-historical text (05-no-verify-refs.sh).",
+              "templates/SCRIPT.sh is executable and passes bash -n (06-script-template-valid.sh)."
+            ]
+          },
+          "dependencies": [
+            "Task 02 complete"
+          ],
+          "failed_attempts": [],
+          "why_stuck": null,
+          "why_abandoned": null
+        },
+        {
+          "id": "04",
+          "slug": "promote-task-validation",
+          "feature": "0001-bootstrap-template-repo",
+          "title": "Promote task-validation into the canonical skeleton",
+          "status": "done",
+          "blocked_by": [
+            "02"
+          ],
+          "started_at": "2026-07-26",
+          "completed_at": "2026-07-26",
+          "description": [
+            "The version-5 line's commands reference a task-validation skill that lived only in the harness, so any repo onboarded from the bundle got command files pointing at a file that was not there. Ship the skill with the skeleton and reference it by its in-repo path.",
+            "Wire it at every point where a check is written or judged: prd_to_feature (authoring), continue_task (the before/after execution protocol, real-browser UI checks, evidence over assertion), task.schema.json's checks description, SPEC sections 4 and 6.4, features/Agent.md invariants, and AGENTS.md hard rules."
+          ],
+          "deliverable": [
+            ".agent/skills/task-validation/SKILL.md exists and is listed in SPEC section 3's folder contract and ownership table.",
+            "onboard_repo's copy-set table includes the skill and the three new templates.",
+            "prd_to_feature and continue_task reference the skill by path."
+          ],
+          "validation": {
+            "mode": "automatable",
+            "checks": [
+              "Every .md/.sh/.json path referenced from a file under .agent/ resolves on disk - no dangling pointers (07-references-resolve.sh)."
+            ]
+          },
+          "dependencies": [
+            "Task 02 complete"
+          ],
+          "failed_attempts": [],
+          "why_stuck": null,
+          "why_abandoned": null
+        },
+        {
+          "id": "05",
+          "slug": "template-meta",
+          "feature": "0001-bootstrap-template-repo",
+          "title": "Add the template-only meta: README, rationale, changelog, builder",
+          "status": "done",
+          "blocked_by": [
+            "03",
+            "04"
+          ],
+          "started_at": "2026-07-26",
+          "completed_at": "2026-07-26",
+          "description": [
+            "A template repo needs four things an adopter never sees: a README that says how to adopt it, a decision ledger, a release ledger onboard_repo can read during an upgrade, and a builder for the self-contained bundle.",
+            "The bundle is the important one. It drifted to version 7 while the field sat at 5 precisely because it was hand-maintained; its own maintainer note admitted no builder existed. Generating it from the canonical files makes that class of drift impossible, and the generation is checkable by extracting the blocks and diffing them back."
+          ],
+          "deliverable": [
+            "README.md: what the system is, the adopted structure, clone-and-onboard instructions, the daily loop, and the release process.",
+            "request.md: the decision ledger, honest that D1-D18 were not recoverable, with D19-D23 written up.",
+            "CHANGELOG/Agent.md (format + release process) and CHANGELOG/008.md (summary, changes, migration incl. the verify/ to scripts/ rename).",
+            "build-onboard-complete.sh: regenerates .agent/commands/onboard_repo_complete.md from the canonical files, reading spec_version from SPEC.md."
+          ],
+          "validation": {
+            "mode": "automatable",
+            "checks": [
+              "./build-onboard-complete.sh runs clean and reports spec_version 8 (08-builder-runs.sh).",
+              "Every block embedded in the generated bundle is byte-identical to its canonical source file, and the bundle does not embed itself (09-bundle-roundtrip.sh)."
+            ]
+          },
+          "dependencies": [
+            "Tasks 03 and 04 complete"
+          ],
+          "failed_attempts": [],
+          "why_stuck": null,
+          "why_abandoned": null
+        },
+        {
+          "id": "06",
+          "slug": "verify-consistency",
+          "feature": "0001-bootstrap-template-repo",
+          "title": "Prove the repo is internally consistent",
+          "status": "done",
+          "blocked_by": [
+            "05"
+          ],
+          "started_at": "2026-07-26",
+          "completed_at": "2026-07-26",
+          "description": [
+            "Everything above is documentation, which fails silently: a renamed template, a stale path, a schema that no longer parses, a bundle a release behind. Turn the feature's validation strategy into scripts that can be re-run by hand at any time.",
+            "The scripts are the deliverable, not a transcript of a one-off check - they live in scripts/06-verify-consistency/ and are the regression suite for every future spec change."
+          ],
+          "deliverable": [
+            "scripts/06-verify-consistency/ contains one script per check, each executable, each exiting non-zero on failure.",
+            "A run of all of them passes on the committed tree."
+          ],
+          "validation": {
+            "mode": "automatable",
+            "checks": [
+              "for f in scripts/06-verify-consistency/*.sh; do \"$f\"; done - every script exits 0.",
+              "Each script fails loudly if its target is broken: confirmed by pointing 09-bundle-roundtrip.sh at a deliberately edited bundle copy before reverting."
+            ]
+          },
+          "dependencies": [
+            "Task 05 complete"
+          ],
+          "failed_attempts": [],
+          "why_stuck": null,
+          "why_abandoned": null
+        },
+        {
+          "id": "07",
+          "slug": "exercise-onboard-command",
+          "feature": "0001-bootstrap-template-repo",
+          "title": "Exercise onboard_repo against a real target and fix what it finds",
+          "status": "done",
+          "blocked_by": [
+            "06"
+          ],
+          "started_at": "2026-07-27",
+          "completed_at": "2026-07-27",
+          "description": [
+            "Tasks 01-06 built the template repo and verified it is internally consistent. None of them ran the command the whole thing exists to serve. onboard_repo had never been executed against any target, so its copy-set tables and its preconditions were unverified prose.",
+            "Two runs establish the two cases that matter. First, this repo as both template and target: the version check should report already-current and every canonical file should compare IDENTICAL, which proves the command's inventory matches what is on disk. Second, a scratch git repo that has never seen the spec: the full skeleton should land, SCRIPT.sh should keep its executable bit, the placeholders should stay unfilled, and none of the template's own history or template-only meta should follow it across.",
+            "The prerequisite is real work rather than ceremony: onboard_repo reads from a local template clone resolved as --from, then $SPEC_DRIVEN_DESIGN_HOME, then ~/.spec-driven-design/. That clone did not exist, so it is created as part of this task."
+          ],
+          "deliverable": [
+            "~/.spec-driven-design exists as a clone of this repo, satisfying the command's documented prerequisite.",
+            "scripts/07-exercise-onboard-command/onboard-procedure.sh transcribes the command's step 1-5 procedure and prints the same per-file MISSING/IDENTICAL/DIVERGENT decisions it specifies.",
+            "scripts/07-exercise-onboard-command/01-self-onboard-all-skip.sh and 02-greenfield-onboard.sh are the two runs, re-runnable by hand at any time; they are the regression suite for the copy-set inventory.",
+            "Step 4 of .agent/commands/onboard_repo.md exempts board.json and topics/ from the unknown-file check, and says why in the file so the exemption is not deleted as noise later.",
+            "reports/07-exercise-onboard-command.md records both runs, the defect found, and the fix."
+          ],
+          "validation": {
+            "mode": "automatable",
+            "checks": [
+              "./scripts/07-exercise-onboard-command/01-self-onboard-all-skip.sh -> exit 0, reporting unknown=0 and created=0 skipped=25 drifted=0 missing_in_template=0.",
+              "./scripts/07-exercise-onboard-command/02-greenfield-onboard.sh -> exit 0; run 1 creates 25 files, run 2 creates 0 and skips 25 (idempotent), SCRIPT.sh is executable, spec_version is 8, AGENTS.md and Business.md still contain REPLACE placeholders.",
+              "Leakage guard, inside 02: the scratch repo contains no CHANGELOG/, request.md, build-onboard-complete.sh or plan files; .agent/features holds no 0NNN-* folder; .agent/board.json and .agent/topics/ are absent because onboarding must not fabricate a generated projection or a lazy folder.",
+              "Negative control: `touch .agent/junk.tmp` then run 01 -> exits 4 with 'ABORT step 4: unknown files present'; remove the file and it returns to exit 0. Confirms the check discriminates rather than always passing.",
+              "Regression: the ten scripts in scripts/06-verify-consistency/ still exit 0 after the command file and the regenerated bundle changed."
+            ]
+          },
+          "dependencies": [
+            "Task 06 complete (the consistency suite exists and passes)",
+            "git and a writable $HOME for the template clone"
+          ],
+          "failed_attempts": [],
+          "why_stuck": null,
+          "why_abandoned": null
+        },
+        {
+          "id": "08",
+          "slug": "split-seed-from-instance",
+          "feature": "0001-bootstrap-template-repo",
+          "title": "Split the repo-level document seeds from this repo's own copies (release 9)",
+          "status": "done",
+          "blocked_by": [
+            "07"
+          ],
+          "started_at": "2026-07-27",
+          "completed_at": "2026-07-27",
+          "description": [
+            "onboard_repo copied its own AGENTS.md, Business.md, Architecture.md and Vocabulary.md straight into adopters. That only works while those files are empty placeholders, which meant the template repo was forbidden from describing itself. The consequence was discovered when the next feature's PRD was attempted: chat_to_prd refuses a PRD whose touches: names a capability absent from Business.md, and Business.md had to stay empty, so the template repo could not write a single PRD. It could not use its own system.",
+            "The fix is to give the two roles two files. The seeds move to .agent/templates/ and are copied to different destination paths in the target; this repo's own knowledge files become real content. onboard_repo gains a SEED copy mode: missing means copy, exists means skip without diffing. The no-diff half matters as much as the move — a seed and an adopter's real file are supposed to differ, so diffing them would raise a MERGE prompt on every upgrade forever, and merging a placeholder over someone's project description is data loss.",
+            "This is a spec change, so it carries the full release apparatus: spec_version bump, folder contract, ownership table, changelog entry with migration, decision record, and a rebuilt bundle."
+          ],
+          "deliverable": [
+            ".agent/templates/ holds the four seeds (AGENTS.md, Business.md, Architecture.md, Vocabulary.md) and is marked TEMPLATE-ONLY in SPEC section 3 — the folder is never reproduced in an adopter, only its files at their destination paths.",
+            "onboard_repo.md documents the VERBATIM and SEED copy modes, the seed source-to-destination table, the step-5 SEEDED-SKIP branch, and two new hard rules (never diff a seed; never copy the template's own four documents).",
+            "This repo's AGENTS.md, .agent/Business.md and .agent/Architecture.md describe the template repo. Business.md declares the capabilities the spec itself delivers; a capability belonging to a tool that merely consumes the spec lives in that tool's own repo.",
+            "spec_version is 9; CHANGELOG/009.md carries the summary, changes and migration; request.md carries D24.",
+            "build-onboard-complete.sh maps seed sources to destination paths, and the regenerated bundle instructs its reader to leave existing seeds alone.",
+            "scripts/08-split-seed-from-instance/01-seed-instance-split.sh guards the split in both directions."
+          ],
+          "validation": {
+            "mode": "automatable",
+            "checks": [
+              "./scripts/08-split-seed-from-instance/01-seed-instance-split.sh -> exit 0: seeds still carry REPLACE placeholders and name nothing about this repo; this repo's own three documents contain no placeholders; Business.md yields at least one bullet under the spec's own parser regex ^- \\*\\*([a-z-]+)\\*\\* and no consumer-tool capability; every seed Vocabulary term still exists in this repo's Vocabulary (drift guard between the two copies).",
+              "./scripts/07-exercise-onboard-command/01-self-onboard-all-skip.sh -> exit 0 reporting created=0 skipped=21 seeded=4 drifted=0. The four seed destinations must appear as SEEDED-SKIP and never as DRIFTED — a DRIFTED there means SEED mode regressed and this repo's real Business.md is being diffed against the placeholder it ships.",
+              "./scripts/07-exercise-onboard-command/02-greenfield-onboard.sh -> exit 0. Beyond the existing assertions it now proves the data-loss guard end to end: onboard a scratch repo, overwrite its .agent/Business.md with different content, re-run onboarding, and confirm the file's checksum is unchanged and it was reported SEEDED-SKIP rather than DRIFTED.",
+              "Adopter-shape guard, inside 02: the scratch repo has no .agent/templates/ folder — an adopter must not look like a template repo.",
+              "Regression: all ten scripts in scripts/06-verify-consistency/ exit 0, including 09-bundle-roundtrip.sh, which now maps each seed block's destination label back to its .agent/templates/ source before diffing."
+            ]
+          },
+          "dependencies": [
+            "Task 07 complete (the onboard procedure transcription and its two checks exist)",
+            "The owner's decision to take option A over the two alternatives (empty Business.md forever, or leaking this repo's capabilities into every adopter)"
+          ],
+          "failed_attempts": [],
+          "why_stuck": null,
+          "why_abandoned": null
+        }
+      ],
+      "engineering_status": "approved",
+      "engineering_path": ".agent/features/0001-bootstrap-template-repo/Engineering.md"
+    },
+    {
+      "id": "0002-onboarding-refresh",
+      "title": "Make onboarding a new repo work again (release 10)",
+      "prd_status": "approved",
+      "design_status": "absent",
+      "prd_path": ".agent/features/0002-onboarding-refresh/PRD.md",
+      "design_path": null,
+      "tasks": [
+        {
+          "id": "01",
+          "slug": "restore-skills",
+          "feature": "0002-onboarding-refresh",
+          "title": "Restore the accidentally deleted skills",
+          "status": "done",
+          "blocked_by": [],
+          "started_at": "2026-09-26",
+          "completed_at": "2026-09-26",
+          "description": [
+            "`.agent/skills/self-improve.md` and `.agent/skills/task-validation/SKILL.md` were deleted from the working tree by accident (not a deliberate change — no PRD or task ever proposed removing them). `build-onboard-complete.sh:57` exits with \"missing canonical file\" as a result, so the bundle cannot be rebuilt, onboarding copies nothing for skills into adopters, and the `AGENTS.md` seed's links to them dangle.",
+            "The fix is a plain restore, not a rewrite: `git -C $REPO restore .agent/skills/` brings both files back exactly as they are at HEAD, which is also exactly what `ui/.agent/skills/*` already carries — this is a git-tree cleanup, not new content."
+          ],
+          "deliverable": [
+            "`.agent/skills/self-improve.md` exists again, byte-identical to `HEAD:.agent/skills/self-improve.md` and to `ui/.agent/skills/self-improve.md`.",
+            "`.agent/skills/task-validation/SKILL.md` exists again, byte-identical to `HEAD:.agent/skills/task-validation/SKILL.md` and to `ui/.agent/skills/task-validation/SKILL.md`."
+          ],
+          "validation": {
+            "mode": "automatable",
+            "checks": [
+              "`git status --porcelain .agent/skills` -> empty output (nothing left to restore, no stray edits).",
+              "`cmp .agent/skills/self-improve.md ui/.agent/skills/self-improve.md && cmp .agent/skills/task-validation/SKILL.md ui/.agent/skills/task-validation/SKILL.md` -> exit 0 for both comparisons.",
+              "`bash .agent/features/0001-bootstrap-template-repo/scripts/06-verify-consistency/07-references-resolve.sh` -> exit 0 (it previously failed only because these two skill files were missing)."
+            ]
+          },
+          "dependencies": [],
+          "failed_attempts": [],
+          "why_stuck": null,
+          "why_abandoned": null
+        },
+        {
+          "id": "02",
+          "slug": "template-home-rename",
+          "feature": "0002-onboarding-refresh",
+          "title": "Rename the template home to feature-driven-design, with a legacy fallback",
+          "status": "done",
+          "blocked_by": [],
+          "started_at": "2026-09-26",
+          "completed_at": "2026-09-26",
+          "description": [
+            "The rename commit `4091301` changed the repo's display name and the UI's env var/path (`ui/app/onboard-preview.server.ts:23-39` already resolves `$FEATURE_DRIVEN_DESIGN_HOME` / `~/.feature-driven-design`), but never touched the root-level docs. `onboard_repo.md`, `SPEC.md` and `README.md` still tell an adopter to clone to `~/.spec-driven-design` and set `$SPEC_DRIVEN_DESIGN_HOME`, so the CLI and the UI disagree on the one thing a fresh adopter reads first.",
+            "Only these three files change, and only path/env-var strings inside them — no schema `$id`, no code, no adopter-visible copy behavior changes here. The old name is kept as a permanently honoured fallback, not deprecated with a removal date, so nobody's existing machine setup breaks."
+          ],
+          "deliverable": [
+            "New template discovery precedence, documented identically in `.agent/commands/onboard_repo.md`'s \"Template location discovery\" section and in `.agent/SPEC.md` (§5 `onboard_repo` row Inputs cell, §6.1 prerequisite + resolve line, §6.5 step 1, §10 last bullet), top wins: (1) `--from=<path>` flag, (2) `$FEATURE_DRIVEN_DESIGN_HOME` environment variable, (3) `~/.feature-driven-design/` (the convention), (4) `$SPEC_DRIVEN_DESIGN_HOME` — legacy, pre-release-10 name, still honoured, (5) `~/.spec-driven-design/` — legacy, still honoured.",
+            "Every other `spec-driven-design` slug in these 3 files replaced with `feature-driven-design`, e.g.: \"canonical spec-driven-design template repo\" -> \"canonical feature-driven-design template repo\"; invocation example `~/work/spec-driven-design-v0.3` -> `~/work/feature-driven-design-v9`; `git -C ~/.spec-driven-design pull` -> `git -C ~/.feature-driven-design pull`; the SPEC §10 auto-clone example path.",
+            "README.md \"Releasing\"/upgrade sentence and SPEC §6.5 step 1 both state the same 5-level precedence.",
+            "Upgrade flow (SPEC §6.5 step 1 and the README upgrade sentence) gains: \"If your template home is a symlink to a working copy of this repo (what `./install.sh` sets up), there is nothing to pull.\"",
+            "Left untouched: schema `$id`s, the `SDD:NAV` sentinel in `enrich_repo.md`, the `ui/` tree, `CHANGELOG/009.md`, and every file under `.agent/features/0001-bootstrap-template-repo/`."
+          ],
+          "validation": {
+            "mode": "automatable",
+            "checks": [
+              "`grep -n 'spec-driven-design\\|SPEC_DRIVEN_DESIGN_HOME' .agent/commands/onboard_repo.md .agent/SPEC.md README.md | grep -vi legacy` -> empty output (every remaining old-name mention sits on a line that says legacy).",
+              "`grep -c FEATURE_DRIVEN_DESIGN_HOME` on each of `.agent/commands/onboard_repo.md`, `.agent/SPEC.md`, `README.md` -> at least 1 hit in each file.",
+              "`sed -n '/### Template location discovery/,/^---/p' .agent/commands/onboard_repo.md` -> shows exactly the 5 numbered items, in the order above.",
+              "SPEC.md §5's `onboard_repo` row and §6.1's resolve line both list the same 5-level order (print both excerpts side by side)."
+            ]
+          },
+          "dependencies": [],
+          "failed_attempts": [],
+          "why_stuck": null,
+          "why_abandoned": null
+        },
+        {
+          "id": "03",
+          "slug": "changelog-3-digit",
+          "feature": "0002-onboarding-refresh",
+          "title": "Fix the upgrade step's changelog filename to 3-digit zero-padding",
+          "status": "done",
+          "blocked_by": [],
+          "started_at": "2026-09-26",
+          "completed_at": "2026-09-26",
+          "description": [
+            "`.agent/commands/onboard_repo.md` step 3 (the Upgrade bullet) currently builds `<template>/CHANGELOG/00{N+1}.md` … `00{M}.md`. That construction yields `0010.md` at spec_version 10 — one digit too many against `CHANGELOG/Agent.md`'s convention of a 3-digit, zero-padded filename per release (`010.md`, not `0010.md`).",
+            "This is a single-file, single-step fix: read `<template>/CHANGELOG/<NNN>.md` for each version from N+1 to M, where `<NNN>` is the version zero-padded to three digits (`printf '%03d' 10` -> `010`)."
+          ],
+          "deliverable": [
+            "Step 3's Upgrade bullet in `.agent/commands/onboard_repo.md` names the 3-digit zero-padded lookup explicitly, including the `printf '%03d'` construction as the worked example.",
+            "Added note directly after it: \"Releases older than 008 have no entry file; for those, 008.md's Summary covers the ground (see CHANGELOG/Agent.md History).\""
+          ],
+          "validation": {
+            "mode": "automatable",
+            "checks": [
+              "`grep -n '00{' .agent/commands/onboard_repo.md` -> empty (no trace of the old broken construction).",
+              "`grep -n \"%03d\" .agent/commands/onboard_repo.md` -> at least 1 hit, inside step 3.",
+              "`printf '.agent/../CHANGELOG/%03d.md\\n' 8 9 | xargs ls` (i.e. confirms `CHANGELOG/008.md` and `CHANGELOG/009.md` both exist on disk under the 3-digit convention) -> both exist; `010.md` itself is created by task 05, not this task."
+            ]
+          },
+          "dependencies": [],
+          "failed_attempts": [],
+          "why_stuck": null,
+          "why_abandoned": null
+        },
+        {
+          "id": "04",
+          "slug": "install-script",
+          "feature": "0002-onboarding-refresh",
+          "title": "Add install.sh to link the template home and Claude Code commands",
+          "status": "done",
+          "blocked_by": [
+            "02"
+          ],
+          "started_at": "2026-09-26",
+          "completed_at": "2026-09-26",
+          "description": [
+            "There is no supported one-time-per-machine setup today: the default `~/.spec-driven-design` is a stale v8 clone whose origin points at a deleted repo, `~/.feature-driven-design` (what the UI already looks for) doesn't exist, and the six global commands under `~/.claude/commands/` are regular-file copies from before v8, not symlinks — so a template update never reaches them.",
+            "`install.sh`, template-only and never copied into adopters, makes that setup idempotent and scriptable: it symlinks the template home to this working copy and symlinks the six command files into `~/.claude/commands/`, backing up anything already there that isn't already the right symlink rather than overwriting or deleting it."
+          ],
+          "deliverable": [
+            "New `install.sh` at the repo root, executable, starting `#!/usr/bin/env bash` then `set -euo pipefail`, with a header comment stating what it does.",
+            "`REPO_DIR` is the script's own directory, absolute and physical (`cd \"$(dirname \"$0\")\" && pwd -P`); the script aborts if `$REPO_DIR/.agent/SPEC.md` is missing.",
+            "Template home link: `LINK=\"${FEATURE_DRIVEN_DESIGN_HOME:-$HOME/.feature-driven-design}\"`. If `LINK` is absent, `ln -s \"$REPO_DIR\" \"$LINK\"` and print `linked  <LINK> -> <REPO_DIR>`. If `LINK` is already a symlink to `REPO_DIR`, print `ok      <LINK>`. If `LINK` is a symlink pointing elsewhere, repoint it with `ln -sfn` and print `relinked <LINK> (was <old target>)`. If `LINK` is a real directory or a regular file, print an error naming the path and suggesting `mv <path> <path>.bak`, exit 1, and touch nothing further — do not proceed to the commands step.",
+            "Commands: `CMD_DIR=\"${CLAUDE_COMMANDS_DIR:-$HOME/.claude/commands}\"`, `mkdir -p \"$CMD_DIR\"`. For each of `onboard_repo onboard_repo_complete enrich_repo chat_to_prd prd_to_feature continue_task`: destination `$CMD_DIR/<name>.md`, source `$REPO_DIR/.agent/commands/<name>.md`. If the destination is already a symlink to that source, print `ok`. If anything else already exists there (a regular file, or a symlink to somewhere else), move it into `BACKUP_DIR=\"${CMD_DIR%/}-backup-$(date -u +%Y%m%dT%H%M%SZ)\"` — a sibling of `CMD_DIR`, not a subfolder inside it (Claude Code would namespace a subfolder as its own commands), created lazily only when a backup is actually needed — then symlink it, printing `backed-up <dest> -> <backup path>` followed by `linked <dest>`. If the destination is absent, symlink it directly and print `linked`.",
+            "The script never touches any other file already present in `CMD_DIR`, and never deletes anything.",
+            "A `--dry-run` flag prints what would happen without changing anything on disk, and exits 0.",
+            "The script ends with a one-line summary: counts of linked / ok / relinked / backed-up.",
+            "README.md's \"Adopting it\" section is rewritten: the one-time per-machine step becomes clone (or reuse an existing working copy) then `./install.sh`; it states what the script links and briefly states the 5-level precedence; the existing commands block is changed from a ```sh fenced block to a plain ``` block with a comment, since its contents are agent commands, not shell binaries.",
+            "`.agent/commands/onboard_repo.md`'s \"What is NOT copied\" paragraph lists `install.sh` alongside `build-onboard-complete.sh`."
+          ],
+          "validation": {
+            "mode": "automatable",
+            "checks": [
+              "`bash -n install.sh` -> exit 0, and `test -x install.sh` -> true.",
+              "`01-fresh-sandbox.sh`: in a fresh sandbox `T=$(mktemp -d ...)`, run `HOME=$T/home ./install.sh` -> exit 0; `readlink $T/home/.feature-driven-design` resolves (physically) to this repo; exactly 6 symlinks exist in `$T/home/.claude/commands/`, each `cmp`-equal to the corresponding `.agent/commands/<name>.md` in this repo; `test -f $T/home/.feature-driven-design/.agent/SPEC.md` succeeds; no `commands-backup-*` directory was created.",
+              "`02-idempotent.sh`: run the script twice in the same sandbox; the second run's output shows 7 `ok` lines (1 template link + 6 commands), 0 `linked` lines, and no backup directory.",
+              "`03-backs-up-stale-copies.sh`: pre-create a regular file at `$T/home/.claude/commands/onboard_repo.md` containing the text `old`, and an unrelated regular file `$T/home/.claude/commands/other.md` containing `keep`; run the script; `onboard_repo.md` is now a symlink to this repo's copy; exactly one `$T/home/.claude/commands-backup-*/onboard_repo.md` exists and still contains `old`; `other.md` is untouched and still contains `keep`.",
+              "`04-refuses-real-dir.sh`: `mkdir $T/home/.feature-driven-design` plus a marker file inside it; run the script -> exit code is non-zero, stderr or stdout names the offending path, the marker file is still present afterward, and no command symlinks were created.",
+              "`05-dry-run.sh`: fresh sandbox, run with `--dry-run` -> exit 0, and afterward `$T/home` has no `.feature-driven-design` entry and no `.claude` entry at all.",
+              "`06-env-override.sh`: run with `FEATURE_DRIVEN_DESIGN_HOME=$T/custom-home CLAUDE_COMMANDS_DIR=$T/cmds` -> the template link is created at `$T/custom-home` and the 6 command symlinks are created under `$T/cmds`, not under the default paths."
+            ]
+          },
+          "dependencies": [
+            "Task 02 (template-home-rename) done — install.sh's link path, env var name and precedence explanation depend on the renamed convention already being in place."
+          ],
+          "failed_attempts": [],
+          "why_stuck": null,
+          "why_abandoned": null
+        },
+        {
+          "id": "05",
+          "slug": "release-010",
+          "feature": "0002-onboarding-refresh",
+          "title": "Cut release 10: spec_version bump, changelog, rebuilt bundle",
+          "status": "done",
+          "blocked_by": [
+            "01",
+            "02",
+            "03",
+            "04"
+          ],
+          "started_at": "2026-09-26",
+          "completed_at": "2026-09-26",
+          "description": [
+            "Tasks 01-04 change behavior; this task is the release ceremony that stamps it, following `CHANGELOG/Agent.md`'s release process exactly: bump the version, write the ledger entry, rebuild the self-contained bundle, never hand-edit the bundle."
+          ],
+          "deliverable": [
+            "`.agent/SPEC.md` frontmatter reads `spec_version: 10`; a \"Release 10\" paragraph is added to the §9 version-scheme notes, in the same style as the existing Release 9 paragraph, with no references to `request.md`.",
+            "`CHANGELOG/010.md`, in the exact format from `CHANGELOG/Agent.md`: Date `2026-09-26`, Type `additive`. Summary: template home renamed to `feature-driven-design` (legacy `spec-driven-design` names still honoured), the upgrade changelog lookup is now 3-digit, `install.sh` links the template home and the Claude Code commands to a working copy. Changes: `onboard_repo.md` (precedence, 3-digit lookup, `install.sh` listed as not copied), `SPEC.md` (§5/§6.1/§6.5/§10 paths, spec_version), `README.md`, new `install.sh` (template-only), `onboard_repo_complete.md` rebuilt, skills restored in the template (no adopter-visible change). Migration: (1) optional — `mv ~/.spec-driven-design ~/.feature-driven-design`, or run `./install.sh` from your clone; the old path and env var keep working as fallbacks either way. (2) Re-run `onboard_repo`; expect DIVERGENT/MERGE prompts on `.agent/SPEC.md`, `.agent/commands/onboard_repo.md` and `.agent/commands/onboard_repo_complete.md` — take the template side; nothing else changes.",
+            "`README.md` and root `AGENTS.md`: the token \"spec_version 9\" becomes \"spec_version 10\" (only that token changes in each file).",
+            "Bundle rebuilt via `./build-onboard-complete.sh` (reused as-is, never hand-edited): `.agent/commands/onboard_repo_complete.md` regenerated from the canonical source files.",
+            "Regenerate `.agent/board.json` (spec_version 10) and this feature's projections (`Tasks.md`, `tasks.json`) once this task's own status moves to done, so the board reflects the release it just shipped."
+          ],
+          "validation": {
+            "mode": "automatable",
+            "checks": [
+              "`01-version-agree.sh`: `spec_version` read from `.agent/SPEC.md` frontmatter equals 10; the rebuilt bundle's header says `Spec version embedded: **10**`; `CHANGELOG/$(printf %03d 10).md` (i.e. `CHANGELOG/010.md`) exists and contains `## Summary`, `## Changes` and `## Migration` sections.",
+              "`02-builder-runs.sh`: builds into a temporary copy of the repo (`rsync -a --exclude ui --exclude .git`), asserts exit 0 and that the build output contains both `spec_version 10` and `24 embedded files`; then diffs the copy's freshly-built bundle against the committed `.agent/commands/onboard_repo_complete.md`, ignoring the `Last built:` line -> identical, proving the committed bundle is not stale.",
+              "Regression (run and report, do not fix): `.agent/features/0001-bootstrap-template-repo/scripts/06-verify-consistency/{02,04,05,06,07,09,10}-*.sh` and `.agent/features/0001-bootstrap-template-repo/scripts/08-split-seed-from-instance/01-seed-instance-split.sh` all exit 0. Expected historical failures, reported not fixed: `06-verify-consistency/01-*.sh` (expects a deleted `request.md`), and `06-verify-consistency/03-*.sh` / `06-verify-consistency/08-*.sh` if they hardcode `00${N}`-style filenames or spec_version 9 — these scripts are historical evidence of the state at their own release and are superseded by this feature's own scripts, never edited."
+            ]
+          },
+          "dependencies": [
+            "Tasks 01, 02, 03 and 04 all done — this task's changelog and bundle describe and embed their combined result."
+          ],
+          "failed_attempts": [],
+          "why_stuck": null,
+          "why_abandoned": null
+        },
+        {
+          "id": "06",
+          "slug": "verify-onboarding",
+          "feature": "0002-onboarding-refresh",
+          "title": "Verify onboarding works end-to-end at release 10",
+          "status": "done",
+          "blocked_by": [
+            "05"
+          ],
+          "started_at": "2026-09-26",
+          "completed_at": "2026-09-26",
+          "description": [
+            "Everything in tasks 01-05 is inert until it is exercised end to end: a fresh clone-and-onboard, an upgrade-from-v9, a bundle round-trip, and a live check that the actual machine links installed by `install.sh` (`~/.feature-driven-design`, the six `~/.claude/commands/*` symlinks) resolve to this repo.",
+            "This task's scripts are new files under `scripts/06-verify-onboarding/`; `.agent/features/0001-bootstrap-template-repo/scripts/` is historical evidence and is never overwritten, though its `07-exercise-onboard-command/onboard-procedure.sh` may be copied as a starting point where its contract still matches."
+          ],
+          "deliverable": [
+            "`01-links-resolve.sh` (read-only against the real `$HOME`): confirms `~/.feature-driven-design` is a symlink whose physical path (`pwd -P`) equals this repo; confirms `~/.feature-driven-design/.agent/SPEC.md` reports `spec_version: 10`; confirms each of the 6 `~/.claude/commands/<name>.md` files is a symlink resolving to `.agent/commands/<name>.md` in this repo.",
+            "`onboard-procedure.sh`: a shell transcription of `onboard_repo.md`'s Behavior steps 1-7 for this spec — the SEED and VERBATIM copy-mode tables, the exclusions, the unknown-file check with its exemptions (`features/0NNN-*`, `board.json`, `topics/`), the 3-digit changelog lookup, the version stamp, and the summary counts line `created= skipped= seeded= drifted=`. Non-interactive: a DIVERGENT file is reported as DRIFTED rather than prompting. May start from a copy of `.agent/features/0001-bootstrap-template-repo/scripts/07-exercise-onboard-command/onboard-procedure.sh` but must not modify that original file.",
+            "`02-greenfield.sh`: `git init`s a scratch repo and runs the procedure against it with `--from=$HOME/.feature-driven-design` (through the real symlink, read-only) -> reports `created=25 skipped=0 seeded=0 drifted=0` (21 VERBATIM files plus 4 SEED files). In the scratch repo: `AGENTS.md` contains the text `REPLACE THIS`; `.agent/Business.md`, `.agent/Architecture.md` and `.agent/Vocabulary.md` are each `cmp`-equal to this repo's `.agent/templates/*` counterpart; `AGENTS.md` is `cmp`-equal to `.agent/templates/AGENTS.md`; there is no `.agent/templates/`, no `.agent/board.json`, and no `.agent/features/0*` directory; `.agent/SPEC.md` reports `spec_version: 10`; `.agent/features/templates/SCRIPT.sh` is executable; both skill files are present. Re-running the procedure against the same scratch repo reports `created=0 skipped=21 seeded=4 drifted=0`.",
+            "`03-upgrade-from-9.sh`: builds a second scratch repo whose `.agent/` tree and `AGENTS.md` are the adopter skeleton extracted from commit `4091301` (spec_version 9), using `git show 4091301:<path>` for each skeleton path and for the four seeds under `4091301:.agent/templates/*`. Running the procedure against it reports the upgrade as `9 -> 10`, prints `CHANGELOG/010.md`'s Summary and Migration sections, stamps `.agent/SPEC.md` to `spec_version: 10`, and reports the 4 seed destinations as SEEDED-SKIP.",
+            "`04-bundle-roundtrip.sh`: confirms every `===== BEGIN FILE: <dst> =====` block in the rebuilt `.agent/commands/onboard_repo_complete.md` bundle is byte-equal to its source file, with seed destinations mapped back to their `.agent/templates/` source.",
+            "Agent-level check (not a script, performed by whichever agent executes this task): in a second, separate fresh scratch git repo, execute `~/.claude/commands/onboard_repo.md` exactly as its text instructs — the executing agent is literally the \"agent\" the command addresses — then run `diff -r --exclude=.git` between that repo and the one produced by `02-greenfield.sh`. Expected result: no differences. The transcript summary of this run is recorded in the report below.",
+            "`reports/06-verify-onboarding.md`, built from `.agent/features/templates/REPORT.md`, records the script output from all four scripts above plus the agent-level transcript summary."
+          ],
+          "validation": {
+            "mode": "automatable",
+            "checks": [
+              "`scripts/06-verify-onboarding/01-links-resolve.sh` -> exit 0 with the assertions listed in this task's deliverable.",
+              "`scripts/06-verify-onboarding/onboard-procedure.sh` runs cleanly as a library/helper invoked by the two scripts below (not run standalone for its own assertions).",
+              "`scripts/06-verify-onboarding/02-greenfield.sh` -> exit 0, first run reports `created=25 skipped=0 seeded=0 drifted=0`, second run reports `created=0 skipped=21 seeded=4 drifted=0`, plus every file-content assertion in this task's deliverable.",
+              "`scripts/06-verify-onboarding/03-upgrade-from-9.sh` -> exit 0, output shows `9 -> 10`, prints `CHANGELOG/010.md` Summary and Migration, SPEC stamped to 10, all 4 seeds reported SEEDED-SKIP.",
+              "`scripts/06-verify-onboarding/04-bundle-roundtrip.sh` -> exit 0, every embedded block byte-equal to its mapped source.",
+              "Agent-level check: `diff -r --exclude=.git <second-scratch-repo> <02-greenfield.sh-repo>` -> empty output (no differences), transcript summary present in `reports/06-verify-onboarding.md`."
+            ]
+          },
+          "dependencies": [
+            "Task 05 (release-010) done — these scripts assert against spec_version 10 and CHANGELOG/010.md.",
+            "Machine links installed by the supervisor via `install.sh` before this task runs — `~/.feature-driven-design` and the 6 `~/.claude/commands/*` files must already point at this repo for `01-links-resolve.sh` and `02-greenfield.sh` (which onboards through the real symlink) and the agent-level check (which executes the real global command) to have anything to verify."
+          ],
+          "failed_attempts": [],
+          "why_stuck": null,
+          "why_abandoned": null
+        }
+      ],
+      "engineering_status": "approved",
+      "engineering_path": ".agent/features/0002-onboarding-refresh/Engineering.md"
+    },
+    {
+      "id": "0003-claude-code-plugin",
+      "title": "Ship Feature-Driven-Design as a Claude Code plugin (release 11)",
+      "prd_status": "approved",
+      "design_status": "absent",
+      "prd_path": ".agent/features/0003-claude-code-plugin/PRD.md",
+      "design_path": null,
+      "tasks": [
+        {
+          "id": "01",
+          "slug": "copy-into-plugin",
+          "feature": "0003-claude-code-plugin",
+          "title": "Copy the template repo, verbatim, into the plugin directory (without the dashboard)",
+          "status": "done",
+          "blocked_by": [],
+          "started_at": "2026-10-08",
+          "completed_at": "2026-10-08",
+          "description": [
+            "The plugin directory `fddd/plugins/engineering/feature-driven-design/` becomes the template root: every git-tracked file of the old `feature-driven-design` repo at `248e876` (branch `onboarding-refresh`) except the progress dashboard `ui/`, with executable bits, via `git archive 248e876 | tar -x`.",
+            "`ui/` is not migrated: it is its own adopted repo (ADR D25), and the owner decided on 2026-10-08 that it stays in the old checkout. It was first copied with the rest and then removed; nothing under the plugin references it as a sibling. The old repo has no symlinks, so the plugin stays self-contained."
+          ],
+          "deliverable": [
+            "`fddd/plugins/engineering/feature-driven-design/` holds every tracked file of `248e876` outside `ui/` (94 files), byte-identical, executable bits kept; no `ui/` directory.",
+            "Every later difference from that archive is on the allow-list in `scripts/01-copy-into-plugin/01-parity.sh`."
+          ],
+          "validation": {
+            "mode": "automatable",
+            "checks": [
+              "`scripts/01-copy-into-plugin/01-parity.sh` -> PASS (no MISSING, no CHANGED/NEW outside the allow-list, no lost exec bit, no `ui/` in the plugin).",
+              "`git -C $SRC ls-files -s | grep ^120000` -> empty (nothing to dereference)."
+            ]
+          },
+          "dependencies": [],
+          "failed_attempts": [],
+          "why_stuck": null,
+          "why_abandoned": null
+        },
+        {
+          "id": "02",
+          "slug": "plugin-entry-points",
+          "feature": "0003-claude-code-plugin",
+          "title": "Add the plugin manifest, thin command and skill wrappers, and the marketplace entry",
+          "status": "done",
+          "blocked_by": [
+            "01"
+          ],
+          "started_at": "2026-10-08",
+          "completed_at": "2026-10-08",
+          "description": [
+            "Claude Code discovers plugin components only at the plugin root: `.claude-plugin/plugin.json`, `commands/`, `skills/`. The template's `.agent/commands/*.md` and `.agent/skills/**` stay the single source of truth; the plugin adds wrappers that point at them via `${CLAUDE_PLUGIN_ROOT}` and pass `$ARGUMENTS` through.",
+            "The six commands keep the spec's snake_case names (plugin `commands/<name>.md`, invoked as `/feature-driven-design:<name>`); skill `name`s must be kebab-case, which `self-improve` and `task-validation` already are, so those two are plugin `skills/`.",
+            "The plugin is registered in `fddd/.claude-plugin/marketplace.json` (category `engineering`). Plugin version is `<spec_version>.0.0`."
+          ],
+          "deliverable": [
+            "`.claude-plugin/plugin.json` (name `feature-driven-design`, version `11.0.0`).",
+            "`commands/{onboard_repo,onboard_repo_complete,enrich_repo,chat_to_prd,prd_to_feature,continue_task}.md` — wrappers naming `${CLAUDE_PLUGIN_ROOT}/.agent/commands/<name>.md`.",
+            "`skills/self-improve/SKILL.md`, `skills/task-validation/SKILL.md` — wrappers naming the canonical skill files.",
+            "A `feature-driven-design` entry in `fddd/.claude-plugin/marketplace.json`."
+          ],
+          "validation": {
+            "mode": "automatable",
+            "checks": [
+              "`scripts/02-plugin-entry-points/01-validate.sh` -> PASS (plugin + marketplace manifests accepted; the only warning is the intentional root `CLAUDE.md`).",
+              "`scripts/02-plugin-entry-points/02-wrappers-resolve.sh` -> PASS (8 wrappers, every named canonical file exists under the plugin root)."
+            ]
+          },
+          "dependencies": [],
+          "failed_attempts": [],
+          "why_stuck": null,
+          "why_abandoned": null
+        },
+        {
+          "id": "03",
+          "slug": "smoke-plugin-root",
+          "feature": "0003-claude-code-plugin",
+          "title": "Prove component discovery and ${CLAUDE_PLUGIN_ROOT} substitution in a real session",
+          "status": "done",
+          "blocked_by": [
+            "02"
+          ],
+          "started_at": "2026-10-08",
+          "completed_at": "2026-10-08",
+          "description": [
+            "The only local precedent for `${CLAUDE_PLUGIN_ROOT}` in command markdown (`ralph-loop`) uses it inside a ```` ```! ```` exec block, so plain-text substitution was unproven. Every wrapper depends on it, so it is settled before anything else builds on it.",
+            "A headless `claude -p --plugin-dir <copy>` session on Sonnet runs `/feature-driven-design:chat_to_prd` in an empty git repo: the init event lists the components, the first Read shows which path the model was given, and the contract's own fail-fast (no `AGENTS.md`) proves it was followed."
+          ],
+          "deliverable": [
+            "Discovery: exactly the six commands and two skills under `feature-driven-design:`.",
+            "Substitution: the first Read is `<plugin copy>/.agent/commands/chat_to_prd.md` (real absolute path). No fallback needed."
+          ],
+          "validation": {
+            "mode": "automatable",
+            "checks": [
+              "`scripts/03-smoke-plugin-root/01-discovery-and-root.sh` -> PASS (8 namespaced entries, first Read = canonical contract path, nothing written to the repo or the plugin copy)."
+            ]
+          },
+          "dependencies": [],
+          "failed_attempts": [],
+          "why_stuck": null,
+          "why_abandoned": null
+        },
+        {
+          "id": "04",
+          "slug": "onboard-runs-enrich",
+          "feature": "0003-claude-code-plugin",
+          "title": "Make onboard_repo run enrich_repo's first pass on brownfield repos",
+          "status": "done",
+          "blocked_by": [
+            "03"
+          ],
+          "started_at": "2026-10-08",
+          "completed_at": "2026-10-08",
+          "description": [
+            "Onboarding an existing codebase takes two commands today; forgetting `enrich_repo` leaves placeholder knowledge files. ADR D20 kept them apart because scaffolding is mechanical and re-runnable while extraction rewrites prose. The combined run keeps that guarantee by enriching only knowledge files still byte-identical to their seed.",
+            "`onboard_repo.md`: template precedence gains level 3, the Claude Code plugin's bundled template (`${CLAUDE_PLUGIN_ROOT}`); new `--no-enrich` input; a new step after the version stamp runs `enrich_repo` steps 2–10 (first-run mode) when the target is brownfield and at least one knowledge file is pristine; the summary reports the enrich outcome instead of telling the user to run `enrich_repo` next.",
+            "`enrich_repo.md`: 'When to run' and the contract say `onboard_repo` already performs the first pass. `build-onboard-complete.sh`: the bundle's own steps (Part 3/5) run the embedded `enrich_repo` the same way."
+          ],
+          "deliverable": [
+            "`onboard_repo.md` documents the 6-level precedence, `--no-enrich`, the brownfield test, the pristine-seed test, the AGENTS.md rule (created this run → fill `## What this is`; pre-existing → sentinel nav block), and the skip messages.",
+            "`enrich_repo.md` and the bundle builder agree with it."
+          ],
+          "validation": {
+            "mode": "automatable",
+            "checks": [
+              "`scripts/04-onboard-runs-enrich/S1-greenfield.sh` -> PASS: the 25 skeleton files, `spec_version` equal to the template's, no `templates/`, `board.json` or `features/0NNN-*`; enrich skipped, so the three knowledge files still equal their seeds.",
+              "`scripts/04-onboard-runs-enrich/S2-brownfield.sh` -> PASS: skeleton plus all three knowledge files differ from their seeds, each with a DRAFT banner and a `## Sources` section; >= 1 capability bullet carries `Surface:`; `AGENTS.md` `## What this is` no longer holds the seed placeholder.",
+              "`scripts/04-onboard-runs-enrich/S3-own-agents-md.sh` -> PASS: every line of the adopter's original `AGENTS.md` still present, exactly one `SDD:NAV start` block, knowledge files enriched.",
+              "`scripts/04-onboard-runs-enrich/S4-rerun.sh` -> PASS: a second `onboard_repo` on the S2 result changes no file.",
+              "`scripts/04-onboard-runs-enrich/S6-no-enrich.sh` -> PASS: brownfield + `--no-enrich` -> knowledge files equal their seeds.",
+              "Supplement: `grep -n 'enrich_repo. next' .agent/commands/onboard_repo.md build-onboard-complete.sh` -> empty."
+            ]
+          },
+          "dependencies": [
+            "Task 03 proved the plugin root resolves, which the new precedence level relies on.",
+            "The scenario scripts run after task 05 so they exercise the released text; they assert the template's spec_version rather than a literal."
+          ],
+          "failed_attempts": [
+            {
+              "date": "2026-10-08",
+              "tag": "cp-out-of-plugin-dir",
+              "tried": "Ran S1–S4 and S6 headless on Sonnet with the plugin from a scratch copy; the agent copied the skeleton with cp, as onboard_repo.md step 5 implied.",
+              "failed_because": "Claude Code checks cp's source path as an edit target and treats every file inside a plugin directory as sensitive, so cp out of the installed template is refused (non-interactive: denied; interactive: one approval prompt per file). Reading the same files (Read, cat) is allowed. Before the migration the template lived in a plain directory (~/.feature-driven-design), where cp works — a regression introduced by plugin distribution. Agents fell back to retyping files with Write, skipped the 156 KB bundle, and burned the session's usage limit, so the batch's other results are void.",
+              "lesson": "Copy template files by streaming them (cat <src> > <dest>, then chmod +x for executables), never by cp or by retyping, and pre-approve those commands in the plugin command's allowed-tools so a real session gets no per-file prompts.",
+              "next_agent": "After the step 5 fix, re-run S1 first (cheapest) to prove the copy path, then S2–S4 and S6."
+            }
+          ],
+          "why_stuck": null,
+          "why_abandoned": null
+        },
+        {
+          "id": "05",
+          "slug": "release-011",
+          "feature": "0003-claude-code-plugin",
+          "title": "Cut release 11: docs, changelog, install.sh, bundle",
+          "status": "done",
+          "blocked_by": [
+            "03"
+          ],
+          "started_at": "2026-10-08",
+          "completed_at": "2026-10-08",
+          "description": [
+            "Changing the spec means a release (`CHANGELOG/Agent.md`). Release 11 records the plugin distribution and the combined onboarding everywhere the spec describes them, narrows `install.sh` to the template-home link (the plugin supplies the commands; duplicate user commands would make `/onboard_repo` ambiguous), and adds the plugin-version bump to the release process.",
+            "Files: `SPEC.md` (spec_version 11; §3 ownership; §5 rows; §6.1/6.2/6.5; §9 note; §10 auto-clone item answered by the plugin), `README.md`, root `AGENTS.md`, `.agent/templates/AGENTS.md`, `Architecture.md` (ADR D27 supersedes D20; distribution), `Business.md` surfaces, `CHANGELOG/Agent.md`, new `CHANGELOG/011.md`, `install.sh`; then `./build-onboard-complete.sh` and the board projection."
+          ],
+          "deliverable": [
+            "`spec_version: 11` in `SPEC.md`, bundle, `board.json`, `AGENTS.md`, README; plugin + marketplace `11.0.0`.",
+            "`CHANGELOG/011.md` with Summary, Changes, and a Migration an adopter can follow: install the plugin, remove the six `~/.claude/commands` symlinks, re-run `install.sh` from the new path, re-run `onboard_repo`.",
+            "`install.sh` links only the template home and reports (never deletes) stale command symlinks."
+          ],
+          "validation": {
+            "mode": "automatable",
+            "checks": [
+              "`scripts/05-release-011/01-version-agree.sh` -> PASS (SPEC, bundle header, board.json, AGENTS.md, README, plugin.json, marketplace all say 11).",
+              "`scripts/05-release-011/02-builder-runs.sh` -> PASS (bundle rebuilds, embeds 24 files, onboard step text includes the enrich rule).",
+              "`scripts/05-release-011/03-install-sandbox.sh` -> PASS (sandboxed HOME: links template home, creates no command links, idempotent, flags a stale command symlink without touching it).",
+              "`scripts/02-plugin-entry-points/02-wrappers-resolve.sh` -> PASS."
+            ]
+          },
+          "dependencies": [
+            "Describes the onboarding rule written in task 04 (text dependency only; task 04's behavioral checks run after this release)."
+          ],
+          "failed_attempts": [],
+          "why_stuck": null,
+          "why_abandoned": null
+        },
+        {
+          "id": "06",
+          "slug": "marketplace-docs",
+          "feature": "0003-claude-code-plugin",
+          "title": "Document the plugin in fddd and remove the stale root seed copy",
+          "status": "done",
+          "blocked_by": [
+            "05"
+          ],
+          "started_at": "2026-10-08",
+          "completed_at": "2026-10-08",
+          "description": [
+            "`fddd/README.md` lists every plugin; the new one needs its row and a short note on its commands and on `install.sh` for the dashboard. `fddd/.agent/templates/` is a pre-rename 'Spec-Driven Design' copy of the four seeds, left behind by `168bd87`; the plugin now carries the real ones, so the stale copy only misleads."
+          ],
+          "deliverable": [
+            "`fddd/README.md`: table row (engineering, `feature-driven-design`, 11.0.0) and a short section.",
+            "`fddd/.agent/templates/` removed (four files)."
+          ],
+          "validation": {
+            "mode": "automatable",
+            "checks": [
+              "`claude plugin validate <fddd>` -> passes.",
+              "`test ! -e <fddd>/.agent` -> true; `grep -c feature-driven-design <fddd>/README.md` -> >= 2."
+            ]
+          },
+          "dependencies": [],
+          "failed_attempts": [],
+          "why_stuck": null,
+          "why_abandoned": null
+        },
+        {
+          "id": "07",
+          "slug": "isolated-install",
+          "feature": "0003-claude-code-plugin",
+          "title": "Install the plugin from the marketplace into a scratch config dir",
+          "status": "done",
+          "blocked_by": [
+            "05"
+          ],
+          "started_at": "2026-10-08",
+          "completed_at": "2026-10-08",
+          "description": [
+            "`--plugin-dir` proves the plugin loads; an install from the marketplace proves what a user gets. Running it with `CLAUDE_CONFIG_DIR` pointed at a scratch directory leaves the owner's real `~/.claude` untouched."
+          ],
+          "deliverable": [
+            "`claude plugin marketplace add <fddd>` + `claude plugin install feature-driven-design@feature-driven-dev-marketplace` succeed in a scratch config; `claude plugin details` lists the six commands and two skills; the install path holds `.agent/SPEC.md`, `.agent/templates/`, `CHANGELOG/011.md`."
+          ],
+          "validation": {
+            "mode": "automatable",
+            "checks": [
+              "`scripts/07-isolated-install/01-install-scratch-config.sh` -> PASS."
+            ]
+          },
+          "dependencies": [],
+          "failed_attempts": [],
+          "why_stuck": null,
+          "why_abandoned": null
+        },
+        {
+          "id": "08",
+          "slug": "e2e-scenarios",
+          "feature": "0003-claude-code-plugin",
+          "title": "Run the plugin's own commands end to end against scratch repos",
+          "status": "done",
+          "blocked_by": [
+            "04",
+            "05",
+            "07"
+          ],
+          "started_at": "2026-10-08",
+          "completed_at": "2026-10-08",
+          "description": [
+            "Contracts are prose executed by a model, so the only real proof is running them. Each scenario uses a fresh scratch git repo and a disposable copy of the plugin (asserted unchanged afterwards), runs headless on Sonnet, and asserts on files, never on prose.",
+            "Onboarding scenarios S1–S4 and S6 are task 04's own checks. This task covers the rest of the command set: S5 upgrade from a release-10 skeleton; S7 `prd_to_feature` then `continue_task`; S8 `chat_to_prd` then the `self-improve` skill."
+          ],
+          "deliverable": [
+            "`scripts/08-e2e-scenarios/S5..S8-*.sh`, each PASS, plus `reports/08-e2e-scenarios.md` with every scenario's outcome (S1–S8) and cost."
+          ],
+          "validation": {
+            "mode": "automatable",
+            "checks": [
+              "`scripts/08-e2e-scenarios/S5-upgrade-from-10.sh` -> PASS: `spec_version` 10 -> 11, `CHANGELOG/011.md` surfaced, the adopter's feature folder and curated knowledge files untouched.",
+              "`scripts/08-e2e-scenarios/S7-prd-to-feature-continue-task.sh` -> PASS: `Design.md` + schema-valid task JSONs + `Tasks.md`/`tasks.json`/`board.json`; the trivial automatable task reaches `done` with projections regenerated.",
+              "`scripts/08-e2e-scenarios/S8-chat-to-prd-self-improve.sh` -> PASS: `features/0001-*/PRD.md` with `status: draft` and `touches:` naming existing capabilities; a `status: pending` proposal appended to `proposed-changes.md`."
+            ]
+          },
+          "dependencies": [],
+          "failed_attempts": [],
+          "why_stuck": null,
+          "why_abandoned": null
+        },
+        {
+          "id": "09",
+          "slug": "drop-skill-wrappers",
+          "feature": "0003-claude-code-plugin",
+          "title": "Keep each skill in one place: drop the plugin's skill wrappers",
+          "status": "done",
+          "blocked_by": [
+            "08"
+          ],
+          "started_at": "2026-10-13",
+          "completed_at": "2026-10-13",
+          "description": [
+            "Task 02 added `skills/self-improve/SKILL.md` and `skills/task-validation/SKILL.md` at the plugin root so Claude Code would register the two skills. The owner saw them as a second copy of `.agent/skills/` and asked for one (2026-10-13). They held no body, but `task-validation`'s wrapper repeated its 638-character `description`, which would drift, and the old template never registered either skill: adopters reach them through `.agent/Agent.md` and the command contracts.",
+            "Remove the wrappers and the `skills/` folder. The plugin then registers only the six commands. Every document that described two skill entry points says so, the bundle is rebuilt because it embeds `SPEC.md` and `onboard_repo.md`, and the scripts of tasks 01, 02, 03, 07 and 08 expect six commands and no skills, so a replay proves the current state."
+          ],
+          "deliverable": [
+            "No `skills/` folder under the plugin root; `.agent/skills/self-improve.md` and `.agent/skills/task-validation/SKILL.md` unchanged.",
+            "`SPEC.md` (§3 tree and ownership table, §9 Release 11), `AGENTS.md`, `.agent/Architecture.md` (Distribution, D28), `CHANGELOG/011.md`, `CHANGELOG/Agent.md`, `.agent/commands/onboard_repo.md`, this feature's PRD and Design, and the `fddd` root `README.md` describe a plugin with six command wrappers and no skills.",
+            "`.agent/commands/onboard_repo_complete.md` rebuilt; `Tasks.md`, `tasks.json` and `board.json` regenerated."
+          ],
+          "validation": {
+            "mode": "automatable",
+            "checks": [
+              "`find <plugin> -path '*/skills/*' -name SKILL.md -not -path '*/.agent/*'` -> empty; `grep -rn 'skills/\\*/SKILL.md\\|skills/{self-improve' <plugin> --exclude-dir=0001-bootstrap-template-repo --exclude-dir=0002-onboarding-refresh` -> only this task's own text.",
+              "`scripts/01-copy-into-plugin/01-parity.sh` -> PASS with `skills/` no longer an allowed addition.",
+              "`scripts/02-plugin-entry-points/01-validate.sh` and `02-wrappers-resolve.sh` -> PASS: 6 wrappers resolve, `skills/` absent.",
+              "`scripts/05-release-011/01-version-agree.sh`, `02-builder-runs.sh` -> PASS: versions agree at 11 and the rebuilt bundle matches its sources.",
+              "`scripts/03-smoke-plugin-root/01-discovery-and-root.sh` -> PASS: a headless session lists exactly the six `feature-driven-design:` commands, no skills.",
+              "`scripts/07-isolated-install/01-install-scratch-config.sh` -> PASS: 6 commands, no skills, no `skills/` at the install path.",
+              "`scripts/08-e2e-scenarios/S8-chat-to-prd-self-improve.sh` -> PASS: asked to \"run self-improve\" with no plugin skill registered, the session reads the repo's own `.agent/skills/self-improve.md` and appends a pending proposal."
+            ]
+          },
+          "dependencies": [],
+          "failed_attempts": [],
+          "why_stuck": null,
+          "why_abandoned": null
+        }
+      ],
+      "engineering_status": "approved",
+      "engineering_path": ".agent/features/0003-claude-code-plugin/Engineering.md"
+    }
+  ]
+}

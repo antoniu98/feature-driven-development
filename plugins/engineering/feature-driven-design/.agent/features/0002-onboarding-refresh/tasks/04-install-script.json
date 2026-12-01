@@ -1,0 +1,45 @@
+{
+  "id": "04",
+  "slug": "install-script",
+  "feature": "0002-onboarding-refresh",
+  "title": "Add install.sh to link the template home and Claude Code commands",
+  "status": "done",
+  "blocked_by": [
+    "02"
+  ],
+  "started_at": "2026-09-26",
+  "completed_at": "2026-09-26",
+  "description": [
+    "There is no supported one-time-per-machine setup today: the default `~/.spec-driven-design` is a stale v8 clone whose origin points at a deleted repo, `~/.feature-driven-design` (what the UI already looks for) doesn't exist, and the six global commands under `~/.claude/commands/` are regular-file copies from before v8, not symlinks — so a template update never reaches them.",
+    "`install.sh`, template-only and never copied into adopters, makes that setup idempotent and scriptable: it symlinks the template home to this working copy and symlinks the six command files into `~/.claude/commands/`, backing up anything already there that isn't already the right symlink rather than overwriting or deleting it."
+  ],
+  "deliverable": [
+    "New `install.sh` at the repo root, executable, starting `#!/usr/bin/env bash` then `set -euo pipefail`, with a header comment stating what it does.",
+    "`REPO_DIR` is the script's own directory, absolute and physical (`cd \"$(dirname \"$0\")\" && pwd -P`); the script aborts if `$REPO_DIR/.agent/SPEC.md` is missing.",
+    "Template home link: `LINK=\"${FEATURE_DRIVEN_DESIGN_HOME:-$HOME/.feature-driven-design}\"`. If `LINK` is absent, `ln -s \"$REPO_DIR\" \"$LINK\"` and print `linked  <LINK> -> <REPO_DIR>`. If `LINK` is already a symlink to `REPO_DIR`, print `ok      <LINK>`. If `LINK` is a symlink pointing elsewhere, repoint it with `ln -sfn` and print `relinked <LINK> (was <old target>)`. If `LINK` is a real directory or a regular file, print an error naming the path and suggesting `mv <path> <path>.bak`, exit 1, and touch nothing further — do not proceed to the commands step.",
+    "Commands: `CMD_DIR=\"${CLAUDE_COMMANDS_DIR:-$HOME/.claude/commands}\"`, `mkdir -p \"$CMD_DIR\"`. For each of `onboard_repo onboard_repo_complete enrich_repo chat_to_prd prd_to_feature continue_task`: destination `$CMD_DIR/<name>.md`, source `$REPO_DIR/.agent/commands/<name>.md`. If the destination is already a symlink to that source, print `ok`. If anything else already exists there (a regular file, or a symlink to somewhere else), move it into `BACKUP_DIR=\"${CMD_DIR%/}-backup-$(date -u +%Y%m%dT%H%M%SZ)\"` — a sibling of `CMD_DIR`, not a subfolder inside it (Claude Code would namespace a subfolder as its own commands), created lazily only when a backup is actually needed — then symlink it, printing `backed-up <dest> -> <backup path>` followed by `linked <dest>`. If the destination is absent, symlink it directly and print `linked`.",
+    "The script never touches any other file already present in `CMD_DIR`, and never deletes anything.",
+    "A `--dry-run` flag prints what would happen without changing anything on disk, and exits 0.",
+    "The script ends with a one-line summary: counts of linked / ok / relinked / backed-up.",
+    "README.md's \"Adopting it\" section is rewritten: the one-time per-machine step becomes clone (or reuse an existing working copy) then `./install.sh`; it states what the script links and briefly states the 5-level precedence; the existing commands block is changed from a ```sh fenced block to a plain ``` block with a comment, since its contents are agent commands, not shell binaries.",
+    "`.agent/commands/onboard_repo.md`'s \"What is NOT copied\" paragraph lists `install.sh` alongside `build-onboard-complete.sh`."
+  ],
+  "validation": {
+    "mode": "automatable",
+    "checks": [
+      "`bash -n install.sh` -> exit 0, and `test -x install.sh` -> true.",
+      "`01-fresh-sandbox.sh`: in a fresh sandbox `T=$(mktemp -d ...)`, run `HOME=$T/home ./install.sh` -> exit 0; `readlink $T/home/.feature-driven-design` resolves (physically) to this repo; exactly 6 symlinks exist in `$T/home/.claude/commands/`, each `cmp`-equal to the corresponding `.agent/commands/<name>.md` in this repo; `test -f $T/home/.feature-driven-design/.agent/SPEC.md` succeeds; no `commands-backup-*` directory was created.",
+      "`02-idempotent.sh`: run the script twice in the same sandbox; the second run's output shows 7 `ok` lines (1 template link + 6 commands), 0 `linked` lines, and no backup directory.",
+      "`03-backs-up-stale-copies.sh`: pre-create a regular file at `$T/home/.claude/commands/onboard_repo.md` containing the text `old`, and an unrelated regular file `$T/home/.claude/commands/other.md` containing `keep`; run the script; `onboard_repo.md` is now a symlink to this repo's copy; exactly one `$T/home/.claude/commands-backup-*/onboard_repo.md` exists and still contains `old`; `other.md` is untouched and still contains `keep`.",
+      "`04-refuses-real-dir.sh`: `mkdir $T/home/.feature-driven-design` plus a marker file inside it; run the script -> exit code is non-zero, stderr or stdout names the offending path, the marker file is still present afterward, and no command symlinks were created.",
+      "`05-dry-run.sh`: fresh sandbox, run with `--dry-run` -> exit 0, and afterward `$T/home` has no `.feature-driven-design` entry and no `.claude` entry at all.",
+      "`06-env-override.sh`: run with `FEATURE_DRIVEN_DESIGN_HOME=$T/custom-home CLAUDE_COMMANDS_DIR=$T/cmds` -> the template link is created at `$T/custom-home` and the 6 command symlinks are created under `$T/cmds`, not under the default paths."
+    ]
+  },
+  "dependencies": [
+    "Task 02 (template-home-rename) done — install.sh's link path, env var name and precedence explanation depend on the renamed convention already being in place."
+  ],
+  "failed_attempts": [],
+  "why_stuck": null,
+  "why_abandoned": null
+}

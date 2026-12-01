@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://spec-driven-design/task.schema.json",
+  "title": "Task",
+  "description": "A single task — the source-of-truth unit of engineering work. One file per task at features/0NNN-slug/tasks/NN-slug.json. Authored by to-engineering, dashboards, or remote agents; mutated by continue_task. All generated projections (Tasks.md, tasks.json, board.json) derive from these.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "slug", "feature", "title", "status", "blocked_by", "description", "deliverable", "validation"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[0-9]{2,}$",
+      "description": "Zero-padded task number within its feature, e.g. \"03\"."
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "Kebab-case short name. The filename is <id>-<slug>.json."
+    },
+    "feature": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[a-z0-9-]+$",
+      "description": "The parent feature folder name, e.g. \"0003-payments\"."
+    },
+    "title": {
+      "type": "string",
+      "description": "One-line human title for the task."
+    },
+    "status": {
+      "type": "string",
+      "enum": ["todo", "in_progress", "blocked", "review", "done", "abandoned"],
+      "description": "Lifecycle state. Source of truth lives here; never set it in a generated projection."
+    },
+    "blocked_by": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[0-9]{2,}$" },
+      "description": "Task ids (within the same feature) that must reach done or review before this may enter in_progress."
+    },
+    "started_at": {
+      "type": ["string", "null"],
+      "description": "ISO date (YYYY-MM-DD) when status first left todo; null until then."
+    },
+    "completed_at": {
+      "type": ["string", "null"],
+      "description": "ISO date when status reached done; null otherwise."
+    },
+    "description": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Human-readable prose, one paragraph per array entry. What this task accomplishes and why, in this order."
+    },
+    "deliverable": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "The concrete, observable, testable outcome(s). One bullet per entry."
+    },
+    "validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "checks"],
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": ["automatable", "human"],
+          "description": "automatable = every check is a command/grep/test an agent can run and self-judge (agent may transition to done). human = at least one check needs human judgment (agent must transition to review and pause; in auto mode the deciding agent judges instead)."
+        },
+        "checks": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1,
+          "description": "Each check: a concrete runnable command, test, browser step sequence, or judgment prompt that exercises the deliverable's runtime behavior (happy path, error paths, edge cases). Text search/grep is a supplement only, never proof of functionality. Author per the task-validation skill."
+        }
+      }
+    },
+    "dependencies": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Human-readable prerequisites — the prose companion to blocked_by. Other tasks done, env setup, decisions made."
+    },
+    "failed_attempts": {
+      "type": "array",
+      "description": "Newest first. One entry per abandoned approach. Read before starting to avoid repeating dead ends.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["date", "tried", "failed_because", "lesson"],
+        "properties": {
+          "date": { "type": "string", "description": "ISO date of the attempt." },
+          "tag": { "type": "string", "description": "Short label for the approach." },
+          "tried": { "type": "string", "description": "What was done, concretely." },
+          "failed_because": { "type": "string", "description": "Root cause, not symptom." },
+          "lesson": { "type": "string", "description": "What the next agent should know." },
+          "next_agent": { "type": "string", "description": "Optional pointer to the path forward." }
+        }
+      }
+    },
+    "why_stuck": {
+      "type": ["string", "null"],
+      "description": "Set when the retry cap (3 distinct failed approaches) forces status -> review. Explains what went wrong and what input is needed from the human."
+    },
+    "why_abandoned": {
+      "type": ["string", "null"],
+      "description": "Required (non-null) when status is abandoned. Explains why the whole task was dropped."
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "status": { "const": "abandoned" } } },
+      "then": { "properties": { "why_abandoned": { "type": "string", "minLength": 1 } }, "required": ["why_abandoned"] }
+    }
+  ]
+}

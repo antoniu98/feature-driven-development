@@ -1,0 +1,29 @@
+{
+  "id": "01",
+  "slug": "copy-into-plugin",
+  "feature": "0003-claude-code-plugin",
+  "title": "Copy the template repo, verbatim, into the plugin directory (without the dashboard)",
+  "status": "done",
+  "blocked_by": [],
+  "started_at": "2026-10-08",
+  "completed_at": "2026-10-08",
+  "description": [
+    "The plugin directory `fddd/plugins/engineering/feature-driven-design/` becomes the template root: every git-tracked file of the old `feature-driven-design` repo at `248e876` (branch `onboarding-refresh`) except the progress dashboard `ui/`, with executable bits, via `git archive 248e876 | tar -x`.",
+    "`ui/` is not migrated: it is its own adopted repo (ADR D25), and the owner decided on 2026-10-08 that it stays in the old checkout. It was first copied with the rest and then removed; nothing under the plugin references it as a sibling. The old repo has no symlinks, so the plugin stays self-contained."
+  ],
+  "deliverable": [
+    "`fddd/plugins/engineering/feature-driven-design/` holds every tracked file of `248e876` outside `ui/` (94 files), byte-identical, executable bits kept; no `ui/` directory.",
+    "Every later difference from that archive is on the allow-list in `scripts/01-copy-into-plugin/01-parity.sh`."
+  ],
+  "validation": {
+    "mode": "automatable",
+    "checks": [
+      "`scripts/01-copy-into-plugin/01-parity.sh` -> PASS (no MISSING, no CHANGED/NEW outside the allow-list, no lost exec bit, no `ui/` in the plugin).",
+      "`git -C $SRC ls-files -s | grep ^120000` -> empty (nothing to dereference)."
+    ]
+  },
+  "dependencies": [],
+  "failed_attempts": [],
+  "why_stuck": null,
+  "why_abandoned": null
+}

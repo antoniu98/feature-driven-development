@@ -1,0 +1,39 @@
+{
+  "id": "05",
+  "slug": "release-010",
+  "feature": "0002-onboarding-refresh",
+  "title": "Cut release 10: spec_version bump, changelog, rebuilt bundle",
+  "status": "done",
+  "blocked_by": [
+    "01",
+    "02",
+    "03",
+    "04"
+  ],
+  "started_at": "2026-09-26",
+  "completed_at": "2026-09-26",
+  "description": [
+    "Tasks 01-04 change behavior; this task is the release ceremony that stamps it, following `CHANGELOG/Agent.md`'s release process exactly: bump the version, write the ledger entry, rebuild the self-contained bundle, never hand-edit the bundle."
+  ],
+  "deliverable": [
+    "`.agent/SPEC.md` frontmatter reads `spec_version: 10`; a \"Release 10\" paragraph is added to the §9 version-scheme notes, in the same style as the existing Release 9 paragraph, with no references to `request.md`.",
+    "`CHANGELOG/010.md`, in the exact format from `CHANGELOG/Agent.md`: Date `2026-09-26`, Type `additive`. Summary: template home renamed to `feature-driven-design` (legacy `spec-driven-design` names still honoured), the upgrade changelog lookup is now 3-digit, `install.sh` links the template home and the Claude Code commands to a working copy. Changes: `onboard_repo.md` (precedence, 3-digit lookup, `install.sh` listed as not copied), `SPEC.md` (§5/§6.1/§6.5/§10 paths, spec_version), `README.md`, new `install.sh` (template-only), `onboard_repo_complete.md` rebuilt, skills restored in the template (no adopter-visible change). Migration: (1) optional — `mv ~/.spec-driven-design ~/.feature-driven-design`, or run `./install.sh` from your clone; the old path and env var keep working as fallbacks either way. (2) Re-run `onboard_repo`; expect DIVERGENT/MERGE prompts on `.agent/SPEC.md`, `.agent/commands/onboard_repo.md` and `.agent/commands/onboard_repo_complete.md` — take the template side; nothing else changes.",
+    "`README.md` and root `AGENTS.md`: the token \"spec_version 9\" becomes \"spec_version 10\" (only that token changes in each file).",
+    "Bundle rebuilt via `./build-onboard-complete.sh` (reused as-is, never hand-edited): `.agent/commands/onboard_repo_complete.md` regenerated from the canonical source files.",
+    "Regenerate `.agent/board.json` (spec_version 10) and this feature's projections (`Tasks.md`, `tasks.json`) once this task's own status moves to done, so the board reflects the release it just shipped."
+  ],
+  "validation": {
+    "mode": "automatable",
+    "checks": [
+      "`01-version-agree.sh`: `spec_version` read from `.agent/SPEC.md` frontmatter equals 10; the rebuilt bundle's header says `Spec version embedded: **10**`; `CHANGELOG/$(printf %03d 10).md` (i.e. `CHANGELOG/010.md`) exists and contains `## Summary`, `## Changes` and `## Migration` sections.",
+      "`02-builder-runs.sh`: builds into a temporary copy of the repo (`rsync -a --exclude ui --exclude .git`), asserts exit 0 and that the build output contains both `spec_version 10` and `24 embedded files`; then diffs the copy's freshly-built bundle against the committed `.agent/commands/onboard_repo_complete.md`, ignoring the `Last built:` line -> identical, proving the committed bundle is not stale.",
+      "Regression (run and report, do not fix): `.agent/features/0001-bootstrap-template-repo/scripts/06-verify-consistency/{02,04,05,06,07,09,10}-*.sh` and `.agent/features/0001-bootstrap-template-repo/scripts/08-split-seed-from-instance/01-seed-instance-split.sh` all exit 0. Expected historical failures, reported not fixed: `06-verify-consistency/01-*.sh` (expects a deleted `request.md`), and `06-verify-consistency/03-*.sh` / `06-verify-consistency/08-*.sh` if they hardcode `00${N}`-style filenames or spec_version 9 — these scripts are historical evidence of the state at their own release and are superseded by this feature's own scripts, never edited."
+    ]
+  },
+  "dependencies": [
+    "Tasks 01, 02, 03 and 04 all done — this task's changelog and bundle describe and embed their combined result."
+  ],
+  "failed_attempts": [],
+  "why_stuck": null,
+  "why_abandoned": null
+}

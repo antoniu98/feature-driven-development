@@ -1,0 +1,34 @@
+{
+  "id": "02",
+  "slug": "template-home-rename",
+  "feature": "0002-onboarding-refresh",
+  "title": "Rename the template home to feature-driven-design, with a legacy fallback",
+  "status": "done",
+  "blocked_by": [],
+  "started_at": "2026-09-26",
+  "completed_at": "2026-09-26",
+  "description": [
+    "The rename commit `4091301` changed the repo's display name and the UI's env var/path (`ui/app/onboard-preview.server.ts:23-39` already resolves `$FEATURE_DRIVEN_DESIGN_HOME` / `~/.feature-driven-design`), but never touched the root-level docs. `onboard_repo.md`, `SPEC.md` and `README.md` still tell an adopter to clone to `~/.spec-driven-design` and set `$SPEC_DRIVEN_DESIGN_HOME`, so the CLI and the UI disagree on the one thing a fresh adopter reads first.",
+    "Only these three files change, and only path/env-var strings inside them — no schema `$id`, no code, no adopter-visible copy behavior changes here. The old name is kept as a permanently honoured fallback, not deprecated with a removal date, so nobody's existing machine setup breaks."
+  ],
+  "deliverable": [
+    "New template discovery precedence, documented identically in `.agent/commands/onboard_repo.md`'s \"Template location discovery\" section and in `.agent/SPEC.md` (§5 `onboard_repo` row Inputs cell, §6.1 prerequisite + resolve line, §6.5 step 1, §10 last bullet), top wins: (1) `--from=<path>` flag, (2) `$FEATURE_DRIVEN_DESIGN_HOME` environment variable, (3) `~/.feature-driven-design/` (the convention), (4) `$SPEC_DRIVEN_DESIGN_HOME` — legacy, pre-release-10 name, still honoured, (5) `~/.spec-driven-design/` — legacy, still honoured.",
+    "Every other `spec-driven-design` slug in these 3 files replaced with `feature-driven-design`, e.g.: \"canonical spec-driven-design template repo\" -> \"canonical feature-driven-design template repo\"; invocation example `~/work/spec-driven-design-v0.3` -> `~/work/feature-driven-design-v9`; `git -C ~/.spec-driven-design pull` -> `git -C ~/.feature-driven-design pull`; the SPEC §10 auto-clone example path.",
+    "README.md \"Releasing\"/upgrade sentence and SPEC §6.5 step 1 both state the same 5-level precedence.",
+    "Upgrade flow (SPEC §6.5 step 1 and the README upgrade sentence) gains: \"If your template home is a symlink to a working copy of this repo (what `./install.sh` sets up), there is nothing to pull.\"",
+    "Left untouched: schema `$id`s, the `SDD:NAV` sentinel in `enrich_repo.md`, the `ui/` tree, `CHANGELOG/009.md`, and every file under `.agent/features/0001-bootstrap-template-repo/`."
+  ],
+  "validation": {
+    "mode": "automatable",
+    "checks": [
+      "`grep -n 'spec-driven-design\\|SPEC_DRIVEN_DESIGN_HOME' .agent/commands/onboard_repo.md .agent/SPEC.md README.md | grep -vi legacy` -> empty output (every remaining old-name mention sits on a line that says legacy).",
+      "`grep -c FEATURE_DRIVEN_DESIGN_HOME` on each of `.agent/commands/onboard_repo.md`, `.agent/SPEC.md`, `README.md` -> at least 1 hit in each file.",
+      "`sed -n '/### Template location discovery/,/^---/p' .agent/commands/onboard_repo.md` -> shows exactly the 5 numbered items, in the order above.",
+      "SPEC.md §5's `onboard_repo` row and §6.1's resolve line both list the same 5-level order (print both excerpts side by side)."
+    ]
+  },
+  "dependencies": [],
+  "failed_attempts": [],
+  "why_stuck": null,
+  "why_abandoned": null
+}

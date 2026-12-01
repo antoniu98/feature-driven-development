@@ -1,0 +1,33 @@
+{
+  "id": "08",
+  "slug": "e2e-scenarios",
+  "feature": "0003-claude-code-plugin",
+  "title": "Run the plugin's own commands end to end against scratch repos",
+  "status": "done",
+  "blocked_by": [
+    "04",
+    "05",
+    "07"
+  ],
+  "started_at": "2026-10-08",
+  "completed_at": "2026-10-08",
+  "description": [
+    "Contracts are prose executed by a model, so the only real proof is running them. Each scenario uses a fresh scratch git repo and a disposable copy of the plugin (asserted unchanged afterwards), runs headless on Sonnet, and asserts on files, never on prose.",
+    "Onboarding scenarios S1–S4 and S6 are task 04's own checks. This task covers the rest of the command set: S5 upgrade from a release-10 skeleton; S7 `prd_to_feature` then `continue_task`; S8 `chat_to_prd` then the `self-improve` skill."
+  ],
+  "deliverable": [
+    "`scripts/08-e2e-scenarios/S5..S8-*.sh`, each PASS, plus `reports/08-e2e-scenarios.md` with every scenario's outcome (S1–S8) and cost."
+  ],
+  "validation": {
+    "mode": "automatable",
+    "checks": [
+      "`scripts/08-e2e-scenarios/S5-upgrade-from-10.sh` -> PASS: `spec_version` 10 -> 11, `CHANGELOG/011.md` surfaced, the adopter's feature folder and curated knowledge files untouched.",
+      "`scripts/08-e2e-scenarios/S7-prd-to-feature-continue-task.sh` -> PASS: `Design.md` + schema-valid task JSONs + `Tasks.md`/`tasks.json`/`board.json`; the trivial automatable task reaches `done` with projections regenerated.",
+      "`scripts/08-e2e-scenarios/S8-chat-to-prd-self-improve.sh` -> PASS: `features/0001-*/PRD.md` with `status: draft` and `touches:` naming existing capabilities; a `status: pending` proposal appended to `proposed-changes.md`."
+    ]
+  },
+  "dependencies": [],
+  "failed_attempts": [],
+  "why_stuck": null,
+  "why_abandoned": null
+}

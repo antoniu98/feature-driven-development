@@ -1,0 +1,77 @@
+# Feature-Driven-Design preferences. Read by the FDD commands and skills; see
+# the fddd plugin's .agent/skills/config.md for how. Every key is optional: a missing key (or a missing
+# file) means the default shown here. A CLI flag beats this file.
+# Personal overrides go in .agent/config.local.yml (gitignored), not here.
+
+# manual | auto | ask. ask = prompt each time.
+mode: ask
+
+git:
+  # always | ask | never. Build the feature in its own git worktree and branch. With
+  # never, a run started on the default branch commits there.
+  worktree: always
+  # Where worktrees go, each as <repo name>-<0NNN-slug>. ~ is the home folder; a relative
+  # path is inside the repo.
+  worktree_dir: ~/dev/personal/worktrees
+  branch_prefix: feat/
+  # on_complete | per_task | never. Lets a run commit; with never nothing is committed.
+  commit: on_complete
+  # on_complete | never. Push the branch when the feature is complete. Needs commit != never.
+  push: on_complete
+  # on_complete | ask | never. Open a PR with gh when the feature is complete. Needs
+  # commit != never and push != never.
+  pr: on_complete
+  pr_draft: true
+
+# always | ask | never. Whether /to-feature runs /to-validate after the build.
+validation:
+  run: always
+
+# The last stage, /to-self-review-merge: review the feature's PR, score its risk from 0 to
+# 100, then merge it or hand it to you. See its references/risk-model.md.
+self_review:
+  # always | ask | never. Whether /to-feature runs it once the PR is open. It needs a PR:
+  # with git.pr: never nothing is opened, so nothing is reviewed or merged.
+  run: always
+  # auto | never. auto = merge the PR when no gate is hit and the score is under the
+  # threshold. never = review, score and comment only: you merge.
+  merge: auto
+  # 20 | 30 | 40 | 50 | 60. A score at or above this goes to a person.
+  threshold: 40
+  # squash | merge | rebase.
+  merge_method: squash
+  # 1 to 5. How many times the reviewer and a respondent may go back and forth on a
+  # finding before it counts as disputed and goes to a person.
+  discussion_rounds: 3
+  # 0 to 4. How many times /to-feature may fix what the review asked for and have it
+  # reviewed again. After that, what is still unfixed goes to a person. 0 = never fix.
+  fix_rounds: 2
+
+product:
+  # true = after /to-product-enforcement revises the PRD of an already built feature, it
+  # also runs /to-validate for the new round.
+  run_validation: false
+
+# Model and effort for the agent that does each /to-feature phase.
+agents:
+  product:
+    model: opus
+    effort: high
+  design:
+    model: opus
+    effort: medium
+  engineering:
+    model: opus
+    effort: high
+  build:
+    model: sonnet
+    effort: medium
+  validate_author:
+    model: opus
+    effort: high
+  validate_tester:
+    model: sonnet
+    effort: medium
+  review:
+    model: opus
+    effort: high

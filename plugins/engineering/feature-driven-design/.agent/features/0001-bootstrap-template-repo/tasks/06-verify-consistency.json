@@ -1,0 +1,33 @@
+{
+  "id": "06",
+  "slug": "verify-consistency",
+  "feature": "0001-bootstrap-template-repo",
+  "title": "Prove the repo is internally consistent",
+  "status": "done",
+  "blocked_by": [
+    "05"
+  ],
+  "started_at": "2026-07-26",
+  "completed_at": "2026-07-26",
+  "description": [
+    "Everything above is documentation, which fails silently: a renamed template, a stale path, a schema that no longer parses, a bundle a release behind. Turn the feature's validation strategy into scripts that can be re-run by hand at any time.",
+    "The scripts are the deliverable, not a transcript of a one-off check - they live in scripts/06-verify-consistency/ and are the regression suite for every future spec change."
+  ],
+  "deliverable": [
+    "scripts/06-verify-consistency/ contains one script per check, each executable, each exiting non-zero on failure.",
+    "A run of all of them passes on the committed tree."
+  ],
+  "validation": {
+    "mode": "automatable",
+    "checks": [
+      "for f in scripts/06-verify-consistency/*.sh; do \"$f\"; done - every script exits 0.",
+      "Each script fails loudly if its target is broken: confirmed by pointing 09-bundle-roundtrip.sh at a deliberately edited bundle copy before reverting."
+    ]
+  },
+  "dependencies": [
+    "Task 05 complete"
+  ],
+  "failed_attempts": [],
+  "why_stuck": null,
+  "why_abandoned": null
+}

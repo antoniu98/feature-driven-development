@@ -1,0 +1,37 @@
+{
+  "id": "09",
+  "slug": "drop-skill-wrappers",
+  "feature": "0003-claude-code-plugin",
+  "title": "Keep each skill in one place: drop the plugin's skill wrappers",
+  "status": "done",
+  "blocked_by": [
+    "08"
+  ],
+  "started_at": "2026-10-13",
+  "completed_at": "2026-10-13",
+  "description": [
+    "Task 02 added `skills/self-improve/SKILL.md` and `skills/task-validation/SKILL.md` at the plugin root so Claude Code would register the two skills. The owner saw them as a second copy of `.agent/skills/` and asked for one (2026-10-13). They held no body, but `task-validation`'s wrapper repeated its 638-character `description`, which would drift, and the old template never registered either skill: adopters reach them through `.agent/Agent.md` and the command contracts.",
+    "Remove the wrappers and the `skills/` folder. The plugin then registers only the six commands. Every document that described two skill entry points says so, the bundle is rebuilt because it embeds `SPEC.md` and `onboard_repo.md`, and the scripts of tasks 01, 02, 03, 07 and 08 expect six commands and no skills, so a replay proves the current state."
+  ],
+  "deliverable": [
+    "No `skills/` folder under the plugin root; `.agent/skills/self-improve.md` and `.agent/skills/task-validation/SKILL.md` unchanged.",
+    "`SPEC.md` (§3 tree and ownership table, §9 Release 11), `AGENTS.md`, `.agent/Architecture.md` (Distribution, D28), `CHANGELOG/011.md`, `CHANGELOG/Agent.md`, `.agent/commands/onboard_repo.md`, this feature's PRD and Design, and the `fddd` root `README.md` describe a plugin with six command wrappers and no skills.",
+    "`.agent/commands/onboard_repo_complete.md` rebuilt; `Tasks.md`, `tasks.json` and `board.json` regenerated."
+  ],
+  "validation": {
+    "mode": "automatable",
+    "checks": [
+      "`find <plugin> -path '*/skills/*' -name SKILL.md -not -path '*/.agent/*'` -> empty; `grep -rn 'skills/\\*/SKILL.md\\|skills/{self-improve' <plugin> --exclude-dir=0001-bootstrap-template-repo --exclude-dir=0002-onboarding-refresh` -> only this task's own text.",
+      "`scripts/01-copy-into-plugin/01-parity.sh` -> PASS with `skills/` no longer an allowed addition.",
+      "`scripts/02-plugin-entry-points/01-validate.sh` and `02-wrappers-resolve.sh` -> PASS: 6 wrappers resolve, `skills/` absent.",
+      "`scripts/05-release-011/01-version-agree.sh`, `02-builder-runs.sh` -> PASS: versions agree at 11 and the rebuilt bundle matches its sources.",
+      "`scripts/03-smoke-plugin-root/01-discovery-and-root.sh` -> PASS: a headless session lists exactly the six `feature-driven-design:` commands, no skills.",
+      "`scripts/07-isolated-install/01-install-scratch-config.sh` -> PASS: 6 commands, no skills, no `skills/` at the install path.",
+      "`scripts/08-e2e-scenarios/S8-chat-to-prd-self-improve.sh` -> PASS: asked to \"run self-improve\" with no plugin skill registered, the session reads the repo's own `.agent/skills/self-improve.md` and appends a pending proposal."
+    ]
+  },
+  "dependencies": [],
+  "failed_attempts": [],
+  "why_stuck": null,
+  "why_abandoned": null
+}

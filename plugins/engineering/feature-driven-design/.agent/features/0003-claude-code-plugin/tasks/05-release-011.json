@@ -1,0 +1,36 @@
+{
+  "id": "05",
+  "slug": "release-011",
+  "feature": "0003-claude-code-plugin",
+  "title": "Cut release 11: docs, changelog, install.sh, bundle",
+  "status": "done",
+  "blocked_by": [
+    "03"
+  ],
+  "started_at": "2026-10-08",
+  "completed_at": "2026-10-08",
+  "description": [
+    "Changing the spec means a release (`CHANGELOG/Agent.md`). Release 11 records the plugin distribution and the combined onboarding everywhere the spec describes them, narrows `install.sh` to the template-home link (the plugin supplies the commands; duplicate user commands would make `/onboard_repo` ambiguous), and adds the plugin-version bump to the release process.",
+    "Files: `SPEC.md` (spec_version 11; §3 ownership; §5 rows; §6.1/6.2/6.5; §9 note; §10 auto-clone item answered by the plugin), `README.md`, root `AGENTS.md`, `.agent/templates/AGENTS.md`, `Architecture.md` (ADR D27 supersedes D20; distribution), `Business.md` surfaces, `CHANGELOG/Agent.md`, new `CHANGELOG/011.md`, `install.sh`; then `./build-onboard-complete.sh` and the board projection."
+  ],
+  "deliverable": [
+    "`spec_version: 11` in `SPEC.md`, bundle, `board.json`, `AGENTS.md`, README; plugin + marketplace `11.0.0`.",
+    "`CHANGELOG/011.md` with Summary, Changes, and a Migration an adopter can follow: install the plugin, remove the six `~/.claude/commands` symlinks, re-run `install.sh` from the new path, re-run `onboard_repo`.",
+    "`install.sh` links only the template home and reports (never deletes) stale command symlinks."
+  ],
+  "validation": {
+    "mode": "automatable",
+    "checks": [
+      "`scripts/05-release-011/01-version-agree.sh` -> PASS (SPEC, bundle header, board.json, AGENTS.md, README, plugin.json, marketplace all say 11).",
+      "`scripts/05-release-011/02-builder-runs.sh` -> PASS (bundle rebuilds, embeds 24 files, onboard step text includes the enrich rule).",
+      "`scripts/05-release-011/03-install-sandbox.sh` -> PASS (sandboxed HOME: links template home, creates no command links, idempotent, flags a stale command symlink without touching it).",
+      "`scripts/02-plugin-entry-points/02-wrappers-resolve.sh` -> PASS."
+    ]
+  },
+  "dependencies": [
+    "Describes the onboarding rule written in task 04 (text dependency only; task 04's behavioral checks run after this release)."
+  ],
+  "failed_attempts": [],
+  "why_stuck": null,
+  "why_abandoned": null
+}

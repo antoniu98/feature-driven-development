@@ -1,0 +1,10 @@
+# Local only: a feature's evidence. The durable documents (PRD, Design, mockups,
+# Engineering, Decisions, tasks/, Tasks.md) stay committed. See Agent.md "Commit scope".
+/*/scripts/
+/*/perf/
+/*/reports/
+/*/validation/
+/*/Validation.md
+/*/review/
+/*/Review.md
+/*/tasks.json

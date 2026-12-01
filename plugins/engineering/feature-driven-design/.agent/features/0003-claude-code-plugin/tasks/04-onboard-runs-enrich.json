@@ -1,0 +1,48 @@
+{
+  "id": "04",
+  "slug": "onboard-runs-enrich",
+  "feature": "0003-claude-code-plugin",
+  "title": "Make onboard_repo run enrich_repo's first pass on brownfield repos",
+  "status": "done",
+  "blocked_by": [
+    "03"
+  ],
+  "started_at": "2026-10-08",
+  "completed_at": "2026-10-08",
+  "description": [
+    "Onboarding an existing codebase takes two commands today; forgetting `enrich_repo` leaves placeholder knowledge files. ADR D20 kept them apart because scaffolding is mechanical and re-runnable while extraction rewrites prose. The combined run keeps that guarantee by enriching only knowledge files still byte-identical to their seed.",
+    "`onboard_repo.md`: template precedence gains level 3, the Claude Code plugin's bundled template (`${CLAUDE_PLUGIN_ROOT}`); new `--no-enrich` input; a new step after the version stamp runs `enrich_repo` steps 2–10 (first-run mode) when the target is brownfield and at least one knowledge file is pristine; the summary reports the enrich outcome instead of telling the user to run `enrich_repo` next.",
+    "`enrich_repo.md`: 'When to run' and the contract say `onboard_repo` already performs the first pass. `build-onboard-complete.sh`: the bundle's own steps (Part 3/5) run the embedded `enrich_repo` the same way."
+  ],
+  "deliverable": [
+    "`onboard_repo.md` documents the 6-level precedence, `--no-enrich`, the brownfield test, the pristine-seed test, the AGENTS.md rule (created this run → fill `## What this is`; pre-existing → sentinel nav block), and the skip messages.",
+    "`enrich_repo.md` and the bundle builder agree with it."
+  ],
+  "validation": {
+    "mode": "automatable",
+    "checks": [
+      "`scripts/04-onboard-runs-enrich/S1-greenfield.sh` -> PASS: the 25 skeleton files, `spec_version` equal to the template's, no `templates/`, `board.json` or `features/0NNN-*`; enrich skipped, so the three knowledge files still equal their seeds.",
+      "`scripts/04-onboard-runs-enrich/S2-brownfield.sh` -> PASS: skeleton plus all three knowledge files differ from their seeds, each with a DRAFT banner and a `## Sources` section; >= 1 capability bullet carries `Surface:`; `AGENTS.md` `## What this is` no longer holds the seed placeholder.",
+      "`scripts/04-onboard-runs-enrich/S3-own-agents-md.sh` -> PASS: every line of the adopter's original `AGENTS.md` still present, exactly one `SDD:NAV start` block, knowledge files enriched.",
+      "`scripts/04-onboard-runs-enrich/S4-rerun.sh` -> PASS: a second `onboard_repo` on the S2 result changes no file.",
+      "`scripts/04-onboard-runs-enrich/S6-no-enrich.sh` -> PASS: brownfield + `--no-enrich` -> knowledge files equal their seeds.",
+      "Supplement: `grep -n 'enrich_repo. next' .agent/commands/onboard_repo.md build-onboard-complete.sh` -> empty."
+    ]
+  },
+  "dependencies": [
+    "Task 03 proved the plugin root resolves, which the new precedence level relies on.",
+    "The scenario scripts run after task 05 so they exercise the released text; they assert the template's spec_version rather than a literal."
+  ],
+  "failed_attempts": [
+    {
+      "date": "2026-10-08",
+      "tag": "cp-out-of-plugin-dir",
+      "tried": "Ran S1–S4 and S6 headless on Sonnet with the plugin from a scratch copy; the agent copied the skeleton with cp, as onboard_repo.md step 5 implied.",
+      "failed_because": "Claude Code checks cp's source path as an edit target and treats every file inside a plugin directory as sensitive, so cp out of the installed template is refused (non-interactive: denied; interactive: one approval prompt per file). Reading the same files (Read, cat) is allowed. Before the migration the template lived in a plain directory (~/.feature-driven-design), where cp works — a regression introduced by plugin distribution. Agents fell back to retyping files with Write, skipped the 156 KB bundle, and burned the session's usage limit, so the batch's other results are void.",
+      "lesson": "Copy template files by streaming them (cat <src> > <dest>, then chmod +x for executables), never by cp or by retyping, and pre-approve those commands in the plugin command's allowed-tools so a real session gets no per-file prompts.",
+      "next_agent": "After the step 5 fix, re-run S1 first (cheapest) to prove the copy path, then S2–S4 and S6."
+    }
+  ],
+  "why_stuck": null,
+  "why_abandoned": null
+}

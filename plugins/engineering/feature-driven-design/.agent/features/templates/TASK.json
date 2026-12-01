@@ -1,0 +1,33 @@
+{
+  "id": "NN",
+  "slug": "kebab-case-short-name",
+  "feature": "0NNN-feature-slug",
+  "title": "One-line human title for the task",
+  "status": "todo",
+  "blocked_by": [],
+  "started_at": null,
+  "completed_at": null,
+  "description": [
+    "What this task accomplishes and why, in this order. One paragraph per array entry.",
+    "Add a second paragraph here if needed; arrays keep git diffs line-granular."
+  ],
+  "deliverable": [
+    "A concrete, observable, testable outcome. e.g. 'POST /auth/refresh returns 200 with a fresh JWT given a valid refresh token.'",
+    "e.g. 'Env var JWT_PUBLIC_KEY_PATH documented in .env.example and read by src/auth/keys.ts.'"
+  ],
+  "validation": {
+    "mode": "automatable",
+    "checks": [
+      "A runnable command exercising the happy path, e.g. 'curl -X POST localhost:3000/auth/refresh -d {...} -> 200 + new JWT'",
+      "An error path, e.g. 'expired refresh token -> 401'",
+      "An edge case, e.g. 'refresh with revoked-but-unexpired token -> 401 and audit log entry'",
+      "UI wiring if applicable, e.g. 'Browser: settings page -> click Refresh session -> network shows POST /auth/refresh -> banner shows new expiry'"
+    ]
+  },
+  "dependencies": [
+    "Human-readable prerequisites; the prose companion to blocked_by."
+  ],
+  "failed_attempts": [],
+  "why_stuck": null,
+  "why_abandoned": null
+}

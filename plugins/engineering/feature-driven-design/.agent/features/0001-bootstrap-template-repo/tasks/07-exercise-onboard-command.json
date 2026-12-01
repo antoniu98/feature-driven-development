@@ -1,0 +1,39 @@
+{
+  "id": "07",
+  "slug": "exercise-onboard-command",
+  "feature": "0001-bootstrap-template-repo",
+  "title": "Exercise onboard_repo against a real target and fix what it finds",
+  "status": "done",
+  "blocked_by": ["06"],
+  "started_at": "2026-07-27",
+  "completed_at": "2026-07-27",
+  "description": [
+    "Tasks 01-06 built the template repo and verified it is internally consistent. None of them ran the command the whole thing exists to serve. onboard_repo had never been executed against any target, so its copy-set tables and its preconditions were unverified prose.",
+    "Two runs establish the two cases that matter. First, this repo as both template and target: the version check should report already-current and every canonical file should compare IDENTICAL, which proves the command's inventory matches what is on disk. Second, a scratch git repo that has never seen the spec: the full skeleton should land, SCRIPT.sh should keep its executable bit, the placeholders should stay unfilled, and none of the template's own history or template-only meta should follow it across.",
+    "The prerequisite is real work rather than ceremony: onboard_repo reads from a local template clone resolved as --from, then $SPEC_DRIVEN_DESIGN_HOME, then ~/.spec-driven-design/. That clone did not exist, so it is created as part of this task."
+  ],
+  "deliverable": [
+    "~/.spec-driven-design exists as a clone of this repo, satisfying the command's documented prerequisite.",
+    "scripts/07-exercise-onboard-command/onboard-procedure.sh transcribes the command's step 1-5 procedure and prints the same per-file MISSING/IDENTICAL/DIVERGENT decisions it specifies.",
+    "scripts/07-exercise-onboard-command/01-self-onboard-all-skip.sh and 02-greenfield-onboard.sh are the two runs, re-runnable by hand at any time; they are the regression suite for the copy-set inventory.",
+    "Step 4 of .agent/commands/onboard_repo.md exempts board.json and topics/ from the unknown-file check, and says why in the file so the exemption is not deleted as noise later.",
+    "reports/07-exercise-onboard-command.md records both runs, the defect found, and the fix."
+  ],
+  "validation": {
+    "mode": "automatable",
+    "checks": [
+      "./scripts/07-exercise-onboard-command/01-self-onboard-all-skip.sh -> exit 0, reporting unknown=0 and created=0 skipped=25 drifted=0 missing_in_template=0.",
+      "./scripts/07-exercise-onboard-command/02-greenfield-onboard.sh -> exit 0; run 1 creates 25 files, run 2 creates 0 and skips 25 (idempotent), SCRIPT.sh is executable, spec_version is 8, AGENTS.md and Business.md still contain REPLACE placeholders.",
+      "Leakage guard, inside 02: the scratch repo contains no CHANGELOG/, request.md, build-onboard-complete.sh or plan files; .agent/features holds no 0NNN-* folder; .agent/board.json and .agent/topics/ are absent because onboarding must not fabricate a generated projection or a lazy folder.",
+      "Negative control: `touch .agent/junk.tmp` then run 01 -> exits 4 with 'ABORT step 4: unknown files present'; remove the file and it returns to exit 0. Confirms the check discriminates rather than always passing.",
+      "Regression: the ten scripts in scripts/06-verify-consistency/ still exit 0 after the command file and the regenerated bundle changed."
+    ]
+  },
+  "dependencies": [
+    "Task 06 complete (the consistency suite exists and passes)",
+    "git and a writable $HOME for the template clone"
+  ],
+  "failed_attempts": [],
+  "why_stuck": null,
+  "why_abandoned": null
+}

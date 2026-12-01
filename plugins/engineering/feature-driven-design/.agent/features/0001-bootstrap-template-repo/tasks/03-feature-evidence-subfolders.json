@@ -1,0 +1,36 @@
+{
+  "id": "03",
+  "slug": "feature-evidence-subfolders",
+  "feature": "0001-bootstrap-template-repo",
+  "title": "Give a feature three fixed-name evidence subfolders",
+  "status": "done",
+  "blocked_by": [
+    "02"
+  ],
+  "started_at": "2026-07-26",
+  "completed_at": "2026-07-26",
+  "description": [
+    "Release 7 defined verify/NN-slug/*.sh for replayable manual checks. In the field that name was joined by ad-hoc reports/ and perf/ folders in adopting repos, for two other kinds of evidence the spec never named. Fix the whole set at once.",
+    "Rename verify/ to scripts/ (the name says what you do with the files: you run them yourself), and promote perf/ and reports/ to spec-level fixed names. All three are lazy - created when the feature needs them - but no other name is used for those purposes.",
+    "Each gets a template so the shape is not reinvented per repo: SCRIPT.sh (executable, set -euo pipefail, expected-vs-actual, fail-fast credential guard), PERF.md (pinned dataset, instruments, raw output, before/after discipline), REPORT.md (what changed, evidence, gotchas)."
+  ],
+  "deliverable": [
+    "SPEC.md sections 2, 3, 4, 5, 6.3 and 7 describe scripts/, perf/ and reports/; no verify/ references remain outside the changelog's historical notes.",
+    "features/Agent.md documents all three with their own sections and folder-tree entries.",
+    "templates/SCRIPT.sh (executable), templates/PERF.md and templates/REPORT.md exist.",
+    "continue_task step 7 writes all three; prd_to_feature requires a perf baseline task when the PRD claims a performance outcome."
+  ],
+  "validation": {
+    "mode": "automatable",
+    "checks": [
+      "No occurrence of 'verify/' under .agent/ except inside the generated bundle's changelog-historical text (05-no-verify-refs.sh).",
+      "templates/SCRIPT.sh is executable and passes bash -n (06-script-template-valid.sh)."
+    ]
+  },
+  "dependencies": [
+    "Task 02 complete"
+  ],
+  "failed_attempts": [],
+  "why_stuck": null,
+  "why_abandoned": null
+}

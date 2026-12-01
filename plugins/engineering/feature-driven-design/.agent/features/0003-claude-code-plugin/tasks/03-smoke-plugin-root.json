@@ -1,0 +1,30 @@
+{
+  "id": "03",
+  "slug": "smoke-plugin-root",
+  "feature": "0003-claude-code-plugin",
+  "title": "Prove component discovery and ${CLAUDE_PLUGIN_ROOT} substitution in a real session",
+  "status": "done",
+  "blocked_by": [
+    "02"
+  ],
+  "started_at": "2026-10-08",
+  "completed_at": "2026-10-08",
+  "description": [
+    "The only local precedent for `${CLAUDE_PLUGIN_ROOT}` in command markdown (`ralph-loop`) uses it inside a ```` ```! ```` exec block, so plain-text substitution was unproven. Every wrapper depends on it, so it is settled before anything else builds on it.",
+    "A headless `claude -p --plugin-dir <copy>` session on Sonnet runs `/feature-driven-design:chat_to_prd` in an empty git repo: the init event lists the components, the first Read shows which path the model was given, and the contract's own fail-fast (no `AGENTS.md`) proves it was followed."
+  ],
+  "deliverable": [
+    "Discovery: exactly the six commands and two skills under `feature-driven-design:`.",
+    "Substitution: the first Read is `<plugin copy>/.agent/commands/chat_to_prd.md` (real absolute path). No fallback needed."
+  ],
+  "validation": {
+    "mode": "automatable",
+    "checks": [
+      "`scripts/03-smoke-plugin-root/01-discovery-and-root.sh` -> PASS (8 namespaced entries, first Read = canonical contract path, nothing written to the repo or the plugin copy)."
+    ]
+  },
+  "dependencies": [],
+  "failed_attempts": [],
+  "why_stuck": null,
+  "why_abandoned": null
+}

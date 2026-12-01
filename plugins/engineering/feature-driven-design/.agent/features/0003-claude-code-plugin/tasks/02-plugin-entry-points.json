@@ -1,0 +1,34 @@
+{
+  "id": "02",
+  "slug": "plugin-entry-points",
+  "feature": "0003-claude-code-plugin",
+  "title": "Add the plugin manifest, thin command and skill wrappers, and the marketplace entry",
+  "status": "done",
+  "blocked_by": [
+    "01"
+  ],
+  "started_at": "2026-10-08",
+  "completed_at": "2026-10-08",
+  "description": [
+    "Claude Code discovers plugin components only at the plugin root: `.claude-plugin/plugin.json`, `commands/`, `skills/`. The template's `.agent/commands/*.md` and `.agent/skills/**` stay the single source of truth; the plugin adds wrappers that point at them via `${CLAUDE_PLUGIN_ROOT}` and pass `$ARGUMENTS` through.",
+    "The six commands keep the spec's snake_case names (plugin `commands/<name>.md`, invoked as `/feature-driven-design:<name>`); skill `name`s must be kebab-case, which `self-improve` and `task-validation` already are, so those two are plugin `skills/`.",
+    "The plugin is registered in `fddd/.claude-plugin/marketplace.json` (category `engineering`). Plugin version is `<spec_version>.0.0`."
+  ],
+  "deliverable": [
+    "`.claude-plugin/plugin.json` (name `feature-driven-design`, version `11.0.0`).",
+    "`commands/{onboard_repo,onboard_repo_complete,enrich_repo,chat_to_prd,prd_to_feature,continue_task}.md` — wrappers naming `${CLAUDE_PLUGIN_ROOT}/.agent/commands/<name>.md`.",
+    "`skills/self-improve/SKILL.md`, `skills/task-validation/SKILL.md` — wrappers naming the canonical skill files.",
+    "A `feature-driven-design` entry in `fddd/.claude-plugin/marketplace.json`."
+  ],
+  "validation": {
+    "mode": "automatable",
+    "checks": [
+      "`scripts/02-plugin-entry-points/01-validate.sh` -> PASS (plugin + marketplace manifests accepted; the only warning is the intentional root `CLAUDE.md`).",
+      "`scripts/02-plugin-entry-points/02-wrappers-resolve.sh` -> PASS (8 wrappers, every named canonical file exists under the plugin root)."
+    ]
+  },
+  "dependencies": [],
+  "failed_attempts": [],
+  "why_stuck": null,
+  "why_abandoned": null
+}

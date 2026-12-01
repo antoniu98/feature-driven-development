@@ -1,0 +1,30 @@
+{
+  "id": "06",
+  "slug": "marketplace-docs",
+  "feature": "0003-claude-code-plugin",
+  "title": "Document the plugin in fddd and remove the stale root seed copy",
+  "status": "done",
+  "blocked_by": [
+    "05"
+  ],
+  "started_at": "2026-10-08",
+  "completed_at": "2026-10-08",
+  "description": [
+    "`fddd/README.md` lists every plugin; the new one needs its row and a short note on its commands and on `install.sh` for the dashboard. `fddd/.agent/templates/` is a pre-rename 'Spec-Driven Design' copy of the four seeds, left behind by `168bd87`; the plugin now carries the real ones, so the stale copy only misleads."
+  ],
+  "deliverable": [
+    "`fddd/README.md`: table row (engineering, `feature-driven-design`, 11.0.0) and a short section.",
+    "`fddd/.agent/templates/` removed (four files)."
+  ],
+  "validation": {
+    "mode": "automatable",
+    "checks": [
+      "`claude plugin validate <fddd>` -> passes.",
+      "`test ! -e <fddd>/.agent` -> true; `grep -c feature-driven-design <fddd>/README.md` -> >= 2."
+    ]
+  },
+  "dependencies": [],
+  "failed_attempts": [],
+  "why_stuck": null,
+  "why_abandoned": null
+}

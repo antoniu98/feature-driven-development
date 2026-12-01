@@ -1,0 +1,30 @@
+{
+  "id": "03",
+  "slug": "changelog-3-digit",
+  "feature": "0002-onboarding-refresh",
+  "title": "Fix the upgrade step's changelog filename to 3-digit zero-padding",
+  "status": "done",
+  "blocked_by": [],
+  "started_at": "2026-09-26",
+  "completed_at": "2026-09-26",
+  "description": [
+    "`.agent/commands/onboard_repo.md` step 3 (the Upgrade bullet) currently builds `<template>/CHANGELOG/00{N+1}.md` … `00{M}.md`. That construction yields `0010.md` at spec_version 10 — one digit too many against `CHANGELOG/Agent.md`'s convention of a 3-digit, zero-padded filename per release (`010.md`, not `0010.md`).",
+    "This is a single-file, single-step fix: read `<template>/CHANGELOG/<NNN>.md` for each version from N+1 to M, where `<NNN>` is the version zero-padded to three digits (`printf '%03d' 10` -> `010`)."
+  ],
+  "deliverable": [
+    "Step 3's Upgrade bullet in `.agent/commands/onboard_repo.md` names the 3-digit zero-padded lookup explicitly, including the `printf '%03d'` construction as the worked example.",
+    "Added note directly after it: \"Releases older than 008 have no entry file; for those, 008.md's Summary covers the ground (see CHANGELOG/Agent.md History).\""
+  ],
+  "validation": {
+    "mode": "automatable",
+    "checks": [
+      "`grep -n '00{' .agent/commands/onboard_repo.md` -> empty (no trace of the old broken construction).",
+      "`grep -n \"%03d\" .agent/commands/onboard_repo.md` -> at least 1 hit, inside step 3.",
+      "`printf '.agent/../CHANGELOG/%03d.md\\n' 8 9 | xargs ls` (i.e. confirms `CHANGELOG/008.md` and `CHANGELOG/009.md` both exist on disk under the 3-digit convention) -> both exist; `010.md` itself is created by task 05, not this task."
+    ]
+  },
+  "dependencies": [],
+  "failed_attempts": [],
+  "why_stuck": null,
+  "why_abandoned": null
+}

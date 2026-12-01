@@ -1,0 +1,33 @@
+{
+  "id": "01",
+  "slug": "scaffold-skeleton",
+  "feature": "0001-bootstrap-template-repo",
+  "title": "Lay down the generic skeleton, best version of each file",
+  "status": "done",
+  "blocked_by": [],
+  "started_at": "2026-07-26",
+  "completed_at": "2026-07-26",
+  "description": [
+    "Extract the 20 embedded file blocks from the hand-maintained onboard_repo_complete.md bundle (spec_version 7) and diff each against its counterpart in repo-b/.agent (spec_version 5), so the choice of source per file is evidence-based rather than assumed.",
+    "Per file, take the version that is ahead: the bundle for AGENTS.md, the three knowledge-file skeletons, Vocabulary.md, proposed-changes.md, self-improve.md, PRD/DESIGN/TASKS/board.schema templates and the command files; repo-b for TASK.json and task.schema.json, which carry the task-validation-aware validation wording.",
+    "The knowledge files (AGENTS.md, Business.md, Architecture.md) stay as placeholder skeletons. They are what onboard_repo copies verbatim into adopters; filling them with this repo's identity would push wrong content into every adopting repo. This repo's identity goes in README.md instead."
+  ],
+  "deliverable": [
+    "Repo root carries AGENTS.md; .agent/ carries Agent.md, SPEC.md, Business.md, Architecture.md, Vocabulary.md, proposed-changes.md.",
+    ".agent/commands/ carries onboard_repo, onboard_repo_complete, enrich_repo, chat_to_prd, prd_to_feature, continue_task.",
+    ".agent/features/ carries Agent.md and templates/; .agent/skills/ carries self-improve.md."
+  ],
+  "validation": {
+    "mode": "automatable",
+    "checks": [
+      "Every path listed in SPEC.md section 3's folder contract exists on disk (scripts/06-verify-consistency/01-skeleton-complete.sh).",
+      "No file under .agent/ mentions any adopter-specific name from 02-no-adopter-leakage.sh's denylist."
+    ]
+  },
+  "dependencies": [
+    "Read access to repo-b/.agent and ~/.claude/commands"
+  ],
+  "failed_attempts": [],
+  "why_stuck": null,
+  "why_abandoned": null
+}
