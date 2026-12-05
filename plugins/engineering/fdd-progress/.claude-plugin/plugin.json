@@ -1,0 +1,1 @@
+{ "name": "fdd-progress", "version": "0.1.7", "author": { "name": "antoniu98" }, "description": "Live pane for a Feature-Driven-Design run: collapsible stages synced from the feature folder, tasks grouped In progress / Blocked / To do / Done, an on-demand Haiku summary per stage, a feature picker, and a progress button above the prompt.", "types": "./types/index.d.ts" }
