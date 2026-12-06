@@ -88,6 +88,25 @@ migration: required**.
 
 ---
 
+## Reusing the framework
+
+- **Adopt it in a repo:** install `fddd`, then run `/onboard_repo` in the repo. It seeds `docs/`
+  and `.agent/` and fills the knowledge files from the code.
+- **What stays in the adopter's repo:** its own data only (`docs/`, `.agent/features/`, config
+  and a `data_version` stamp). The process lives in the plugin, so a plugin update reaches every
+  adopter. Do not copy the plugin's process files into your repo.
+- **Updating:** `/plugin update fddd`, then restart the session. Releases are numbered; the
+  changelog marks a release **Repo migration: required** when `/onboard_repo` must run again.
+- **Status:** a personal project, shared as-is. Issues are welcome; pull requests may not be
+  merged, and no support is promised.
+
+## License
+
+[MIT](LICENSE), Copyright (c) 2026 antoniu98. Use, modify and redistribute freely, including in
+commercial and closed-source work, keeping the copyright and licence notice.
+
+---
+
 ## Plugin rules
 
 - `.claude-plugin/` holds **only** `plugin.json`. `skills/`, `commands/`, `hooks/`, `agents/` go at the plugin root.

@@ -10,6 +10,7 @@
       "source": "./plugins/engineering/feature-driven-design",
       "description": "Engineering workflow. Feature-Driven-Design (FDD): a portable structure (product knowledge in docs/, each feature's record in .agent/, the process in this plugin only, so one update reaches every repo) that makes any repo legible to AI agents, and one flow for every feature. /to-product-enforcement writes the PRD, /to-design the design and HTML mockups when UI changes, /to-engineering the Engineering doc and JSON tasks, and /continue_task builds them with runtime-validated evidence, or the whole feature in auto mode with every decision logged. /to-feature runs that whole flow from one rough idea, pausing at each gate or fully in auto mode. /to-validate checks a built feature as a black box: scenarios written without reading the code, run one per agent, judged into Validation.md. /to-self-review-merge reviews the feature's pull request with agents that did not build it, scores its risk from 0 to 100, and merges it or says what needs a person's review; it merges only when the config allows. /end-and-improve proposes session improvements before you end. Agents stay on their task: a problem found along the way is parked in .agent/issues/ instead of fixed, and /to-pickup-issue takes one from open to closed. /to-simple-thing runs a fix or a small change without a PRD: one agent plans, builds and checks it, opens the PR with a full description, one fresh agent reviews it, and it merges when nothing is open and CI is green. /fdd-config shows and edits the preferences in .agent/config.yml. /onboard_repo seeds and fills it in any repo, and migrates a repo when a release must change its data. /to-design uses the bundled product-design skill; no other plugin needed.",
       "version": "29.0.0",
+      "license": "MIT",
       "category": "engineering",
       "tags": [
         "workflow",
@@ -25,6 +26,7 @@
       "source": "./plugins/engineering/fdd-progress",
       "description": "Engineering mod. Live pane for a Feature-Driven-Design (fddd) run: collapsible stages synced from the feature folder every 3s, tasks grouped In progress / Blocked / To do / Done, a Summary button per stage (one Haiku call, on demand only), a Tracking picker to pin any feature (worktrees included), and a progress button above the prompt. /fdd-progress [path] opens it.",
       "version": "0.1.7",
+      "license": "MIT",
       "category": "engineering",
       "tags": [
         "mod",
